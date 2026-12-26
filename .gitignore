@@ -1,0 +1,8 @@
+source/node_modules/
+source/out/
+source/tex/
+source/site/
+source/world.js
+source/bake
+__pycache__/
+.DS_Store

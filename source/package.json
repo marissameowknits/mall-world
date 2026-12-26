@@ -1,0 +1,11 @@
+{
+  "name": "mall-world",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Builder for the Mall World game",
+  "dependencies": {
+    "@fontsource/gochi-hand": "^6.0.0",
+    "@fontsource/outfit": "^6.0.0",
+    "three": "0.159.0"
+  }
+}
