@@ -61,7 +61,10 @@ const blocked=(x,z,y,r=.35)=>{if(y<5&&(z>60.1&&x<-4.9||x<-26.1&&(z<-30.5||z>54.5
 step=r(step,'S.x=g.x-Math.sin(q)*.3;S.z=g.z-Math.cos(q)*.3;S.y=-.62+g.y+.3;','S.x=g.x-Math.sin(q)*.5;S.z=g.z-Math.cos(q)*.5;S.y=-.44+g.y+.3;')
 places=open('parts/a_places.js').read()+"\n"
 fd=seg("/* food designs */","const swarm=").replace("tex(","ctex(").replace("},false)","})").replace("${F1}","Shrikhand,Georgia,serif")
-fd=re.sub(r"const setStalls=.*","const setStalls=n=>stalls.forEach(([a,b,i])=>{const d=DS[(i+2*n)%12];if(!a.material.map){a.material.map=d.s;b.material.map=d.m;a.material.needsUpdate=b.material.needsUpdate=true}a.material.map=d.s;b.material.map=d.m;a.material.color.setScalar(1.9);b.material.color.setScalar(.95)});",fd)
+fd=re.sub(r"const setStalls=.*","const setStalls=n=>stalls.forEach(([a,b,i])=>{const d=DS[(i+2*n)%12];if(!a.material.map){a.material.map=d.s;b.material.map=d.m;a.material.needsUpdate=b.material.needsUpdate=true}a.material.map=d.s;b.material.map=d.m;a.material.color.setScalar(1.45);b.material.color.setScalar(.66)});",fd)
+# believable food stands, combos and prices
+for a,b in[("['Wok This Way',","['Golden Wok',"),("['Hot Dog Forever',","['Boardwalk Dogs',"),("['Big Soup',","['Soup & Salad',"),("['Corn',","['Roasted Corn',"),("['Orange Something',","['China Garden',"),("['Slice',","['Napoli Pizza',"),("['The Usual',","['Burger Grill',"),("['Cinnamon Situation',","['Cinnamon Rolls',"),("['Potato 2',","['Baked Potatoes',"),("['Sushi, Maybe',","['Sakura Sushi',"),("['Taco Thursday',","['Taco Fiesta',"),("['Cold Cone',","['Frosty Cone',"),
+ ("cap=['Number 4','Number 4 again','The big one','What she\\'s having'],pr=['$3.07','a secret','$0','later','your shoes','yes']","cap=['Combo 1','Combo 2','Combo 3','Kids meal'],pr=['$3.99','$4.49','$5.25','$2.79','$6.50','$3.25']"),("k==3&&!q?s+\"'s\":s","s")]:fd=r(fd,a,b)
 g=open('g1_boot.js').read().replace('/*PLACES*/',places)
 import base64
 for a,b in(('mall','site/data/mall-data.json'),('people','site/data/people-data.json')):
@@ -74,7 +77,7 @@ for d,_,fs in os.walk('site'):
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g3_loop.js').read()+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g3_loop.js').read()+'})();\n'
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')

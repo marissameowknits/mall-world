@@ -4,7 +4,7 @@ A first-person roller skating game set inside the giant mall that shows up in dr
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall.
 
-Nothing chases you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
+Nobody else is in the mall. Every so often a dark, blurred figure stands or keeps pace at the very edge of the view for about 2 to 5 seconds. A turn of about 5 degrees is enough to make it disappear. It never touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
 The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. Every store name and sign in the game is made up.
 
@@ -45,11 +45,18 @@ The game has no sound, so nothing is missed without it. Flicker in Vesper's is l
 | Path | Contents |
 | --- | --- |
 | `index.html`, `game.js`, `shaders.js`, `people.js` | The game and its renderer, built on three.js r159 (loaded from jsDelivr) |
-| `data/` | The mall model, its baked light, and the people |
+| `data/` | The mall model, its baked light, your skater, the store mannequins, and the shadow figure |
 | `tex/` | Surface textures, light maps, signs, and product packaging |
 | `source/` | The scripts that build everything above |
 
 The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds 44 more storefronts, some open, most gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
+
+## Adjust
+
+Two settings are easy to change by hand in `game.js`:
+
+- `DIM` sets how bright the mall is. 1 is fully lit, and the current value is 0.64.
+- `SHADE` sets the shadow, in seconds: `stay` is how long it remains, `gap` is the wait before the next one, and `first` is the wait before the first one.
 
 ## Rebuild
 
