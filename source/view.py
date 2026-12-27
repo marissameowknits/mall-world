@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if not pg.evaluate('!!window.__mw'):sys.exit()
     pg.evaluate("__mw.Q.lvl=2;__mw.size()")
     pg.evaluate("window.__fast=1;go(1)");pg.screenshot(path=f's_{pre}title.png')
-    pg.evaluate("__mw.begin(__mw.fresh());document.getElementById('msg').style.display=document.getElementById('zone').style.display='none'")
+    pg.evaluate("__mw.begin(__mw.fresh())")
     if pre=='x':pg.evaluate(open('x.js').read())
     for v in views:
         n,x,y,z,yaw,pit=v[:6]

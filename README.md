@@ -1,10 +1,12 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow gym-style wooden floors, ride swans down the canal, get lost in an endless food court, and climb through Vesper's, an abandoned department store with flickering lights. Nine keepsakes are hidden around the building. The exit opens once you have all of them.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through Vesper's, an abandoned department store with flickering lights.
 
-The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable, transportation-themed courts). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view from the front doors to Vesper's 120 m away. Every store name and sign in the game is made up.
+The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall.
 
-There is no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall. The doorway marked "More mall" leads to the long way around: a winding hall of stores that never ends, with stretches where the lights are failing or already off. Turning around always leads home. Nothing chases you and there is no timer.
+Nothing chases you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
+
+The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. Every store name and sign in the game is made up.
 
 ## Play
 
@@ -36,7 +38,7 @@ The page has to be served this way. A double click on `index.html` will not load
 
 ## Accessibility
 
-The game has no sound, and every warning is visual. Flicker in Vesper's is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on.
+The game has no sound, so nothing is missed without it. Flicker in Vesper's is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on.
 
 ## What is inside
 
@@ -47,7 +49,7 @@ The game has no sound, and every warning is visual. Flicker in Vesper's is limit
 | `tex/` | Surface textures, light maps, signs, and product packaging |
 | `source/` | The scripts that build everything above |
 
-There are 29 open stores with linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors, plus one that stays shut. Every product, sign, and texture is drawn by code in `source/`.
+The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds 44 more storefronts, some open, most gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
 
 ## Rebuild
 

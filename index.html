@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mall World</title>
-<meta name="claude:search" content="A realistic first-person 3D roller skating and exploration game set in Mall World, the endless shared dream mall. The player skates polished wood floors beside an indoor canal with swan boats, through an endless food court, an abandoned department store with flickering lights, a lantern-lit river, hotel, school, cinema, water park, station and beach, finds nine lost keepsakes and wakes up. Hand-drawn dream map. Also like a liminal space, dreamcore or backrooms game.">
+<meta name="claude:search" content="A realistic first-person 3D roller skating and exploration game set in Mall World, the endless shared dream mall. The player skates polished wood floors beside an indoor canal with swan boats, through an endless food court, an abandoned department store with flickering lights, a lantern-lit river, hotel, school, cinema, water park and beach. The mall is one big circle with no exits. Hand-drawn dream map. Also like a liminal space, dreamcore or backrooms game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Shrikhand&family=Gochi+Hand&display=swap">
 <style>
@@ -54,13 +54,12 @@ h1{font:clamp(64px,17vw,170px)/.86 Shrikhand,Georgia,serif;margin:max(2vh,12px) 
 </style></head><body>
 <canvas id="c" aria-label="Mall World game view"></canvas>
 <div class="lid" id="lt"></div><div class="lid" id="lb"></div>
-<div id="hud"><div id="top"><div id="cnt">0 of 9</div><div id="btns"><button id="bmap">Map</button><button id="bmenu">Pause</button></div></div>
-<div id="zone"></div><div id="msg"></div><div id="stick"><i></i></div><button id="act"></button><button id="sk" class="on" aria-pressed="true">Skates</button><button id="run">Fast</button><button id="jump">Jump</button></div>
-<div class="scr on" id="title"><h1>Mall<br>World</h1><div><p id="intro">You fell asleep and you're here again. Your skates are already on. Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.</p>
+<div id="hud"><div id="top"><div></div><div id="btns"><button id="bmap">Map</button><button id="bmenu">Pause</button></div></div>
+<div id="stick"><i></i></div><button id="act"></button><button id="sk" class="on" aria-pressed="true">Skates</button><button id="run">Fast</button><button id="jump">Jump</button></div>
+<div class="scr on" id="title"><h1>Mall<br>World</h1><div><p id="intro">You fell asleep and you're here again. Your skates are already on. The mall goes around in a circle, and there is no way out.</p>
 <div class="row"><button class="go" id="play" disabled>Opening the mall…</button><button class="alt" id="wander" style="display:none" disabled>Start over</button></div>
 <p class="keys" id="keys"></p></div></div>
-<div class="scr" id="end"><div><h2 id="eh"></h2><p id="ep"></p><p id="es"></p><div class="row"><button class="go" id="again">Fall asleep again</button></div></div></div>
-<div class="scr" id="map"><div id="paper"><header><h2>What I remember so far</h2><button id="mclose">Close</button></header><canvas id="mc"></canvas><ul id="list"></ul></div></div>
+<div class="scr" id="map"><div id="paper"><header><h2>The mall so far</h2><button id="mclose">Close</button></header><canvas id="mc"></canvas></div></div>
 <div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="people.js"></script><script src="shaders.js"></script><script src="game.js"></script></body></html>
