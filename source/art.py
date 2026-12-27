@@ -59,6 +59,8 @@ a,l,d=clouds(200,.32,-.1,1.3,sun);sd=dx*sun[0]+dy*sun[1]+dz*sun[2];cc=lerp((hx('
 c=lerp(c,cc,(a*.86)[...,None]);c+=(np.exp((sd-1)*1500)*1.5+np.exp((sd-1)*90)*.3+np.exp((sd-1)*9)*.16)[...,None]*hx('#ffcf8a')*(dy>-.004)[...,None]
 wv=fbm(1024,1.6,3.5,.5,seed=205);wx=((dx/np.minimum(dy,-.004)*.25)%1*1023).astype(np.float32);wy=((dz/np.minimum(dy,-.004)*.25)%1*1023).astype(np.float32);wr=cv2.remap(wv,wx,wy,cv2.INTER_LINEAR);sea=dy<0;gl=np.exp(-((ph-1.571)/(.05+.5*np.clip(-dy,0,1)))**2)
 c=np.where(sea[...,None],c*(1+.12*wr)[...,None]+(gl*np.clip(.35+.4*wr,0,1)*np.exp(dy*5))[...,None]*hx('#ffc98a')*.9,c);out(c,'gold')
+# the sky over the skylights: thin bright cloud, late in the day
+sun=norm([.6,.62,.3]);c=grad(dy,[(-1,'#8fa4b0'),(0,'#f2efe8'),(.12,'#e9ebea'),(.4,'#b9cfdd'),(1,'#7faecb')]);a_,l,d=clouds(240,.4,-.6,1.2,sun);sd=dx*sun[0]+dy*sun[1]+dz*sun[2];cc=lerp((hx('#b9bfc6')**2.2),(hx('#fffaf2')**2.2),l[...,None]);c=lerp(c,cc,(a_*.9)[...,None]);c+=(np.exp((sd-1)*40)*.35)[...,None]*hx('#fff2dc');out(c,'day')
 # river night
 sun=norm([-.5,-.05,1]);moon=norm([-.42,.44,.8]);c=grad(dy,[(-1,'#0a2630'),(-.01,'#143a44'),(0,'#ffb27a'),(.045,'#ef9070'),(.13,'#a9687a'),(.26,'#4f5c80'),(.5,'#1d3d5c'),(1,'#0c2338')])
 sd=dx*sun[0]+dy*sun[1]+dz*sun[2];c*=lerp(.62,1.25,np.clip(sd*.5+.5,0,1))[...,None];st=np.zeros((H,W),np.float32)

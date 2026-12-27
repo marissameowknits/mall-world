@@ -2,9 +2,9 @@
 const T=THREE;let _s=20261226;const R=()=>{_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rr=(a,b)=>a+R()*(b-a),PI=Math.PI,HP=PI/2;
 /* metres per texture tile */
-const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
+const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,ptile:1.6,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
 const Z={
- con:{b:[-26,-60,26,60],y:0,amb:[.42,.38,.35]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-20,60,42,128],y:0,amb:[.3,.33,.46]},
+ con:{b:[-26,-60,26,60],y:0,amb:[1.7,1.85,2.1]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-20,60,42,128],y:0,amb:[.3,.33,.46]},
  cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},train:{b:[-66,18,-26,54],y:0,amb:[.28,.32,.32]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]}},ZK=Object.keys(Z);
 let cur='con';const quads=[],mesh={},solids=[],lamps=[],conv=[],lifts=[],art=[],spots={ladies:[]},par=z=>z.replace(/F$/,'');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -66,8 +66,9 @@ const NC=(h)=>typeof h=='string'?parseInt(h.slice(1),16):h;
 function neon(s,x,y,z,ry,w,h,c,o={}){const g=glyphs(s,o.b?'b':'s'),k=Math.min(w*.86/g.w,h*(o.b?.56:.72)/(g.b-g.a)),co=Math.cos(ry),si=Math.sin(ry),r=o.r||Math.max(.016,Math.min(.036,k*.95)),d=o.d||.09,cy=(g.a+g.b)/2;
  for(const st of g.o){let p=st;for(let q=0;q<(k>.06&&!o.b?2:p.length>5&&k>.075?1:0);q++){const t=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];t.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}t.push(p[p.length-1]);p=t}
   tube(o.m||'neon',p.map(q=>{const u=(q[0]-g.w/2)*k,v=(q[1]-cy)*k;return[x+u*co+d*si,y+v,z-u*si+d*co]}),r,NC(c),{n:k>.05?6:4,sg:w<9.7&&par(cur)=='con'?dseg('con',x,y,z):seg2(par(cur),x,z)})}}
+let SF=0xd9a441;/* sign frame colour */
 function sign(s,x,y,z,ry,w,h,c='#ff8a70',bgc='#0a2b30',f=1,o={}){const co=Math.cos(ry),si=Math.sin(ry),e=.06,at=(u,v,d)=>[x+u*co+d*si,y+v,z-u*si+d*co];
- force=[.3,0];geo('solid',boxG(w,h,e),...at(0,0,.0),NC(bgc),{r:[0,ry,0]});force=null;for(const v of[-h/2,h/2])geo('solid',boxG(w+.12,.07,.14),...at(0,v,.03),0xd9a441,{r:[0,ry,0]});for(const u of[-w/2,w/2])geo('solid',boxG(.07,h+.07,.14),...at(u,0,.03),0xd9a441,{r:[0,ry,0]});
+ force=[.3,0];geo('solid',boxG(w,h,e),...at(0,0,.0),NC(bgc),{r:[0,ry,0]});force=null;for(const v of[-h/2,h/2])geo('solid',boxG(w+.12,.07,.14),...at(0,v,.03),SF,{r:[0,ry,0]});for(const u of[-w/2,w/2])geo('solid',boxG(.07,h+.07,.14),...at(u,0,.03),SF,{r:[0,ry,0]});
  neon(s,x,y,z,ry,w,h,c,{b:!f,...o});const n=w>7?5:w>3?3:1;for(let i=0;i<n;i++){const p=at((i+.5-n/2)*w/n*.8,0,.42);lamp(p[0],p[1],p[2],NC(c),h*2.6+1.6,o.li||.34,o.fl===undefined?-1:o.fl)}}
 /* plants with real fronds */
 function frond(m,x,y,z,a,L,rise,droop,w,t=0xffffff){const b=batch(par(cur),m,seg2(par(cur),x,z)),st=b.p.length/3,n=6,co=Math.cos(a),si=Math.sin(a);for(let i=0;i<=n;i++){const u=i/n,d=L*u*(1-.12*u*droop),h=y+rise*Math.sin(Math.min(1,u*1.1)*1.7)-droop*L*.62*u*u,W=w*.5,dip=-.18*w;for(let s=-1;s<=1;s++){const p=[x+co*d-si*W*s,h+(s?dip*Math.abs(s):0),z+si*d+co*W*s],up=[-co*(.25-.9*u)*.9-si*s*.35,.8,-si*(.25-.9*u)*.9+co*s*.35],l=Math.hypot(...up);vert(b,p,up.map(v=>v/l),[u,.5+s*.5],hex(t),[.45,0])}}

@@ -12,7 +12,7 @@ def put(a):
 def delta(a):# per column, 16 bit, split into low and high bytes
     a=a.astype(np.int64);e=np.diff(a,axis=0,prepend=0)&65535;e=np.where(e>32767,(65535-e)*2+1,e*2).astype(np.uint16);return np.concatenate([(e&255).astype(np.uint8).T.ravel(),(e>>8).astype(np.uint8).T.ravel()])
 def dbyte(a):return (np.diff(a.astype(np.int16),axis=0,prepend=0)&255).astype(np.uint8).T.ravel()
-TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood cpt vct oldvct slat loop art prod artem frond willow ivy fern'.split())
+TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood ptile cpt vct oldvct slat loop art prod artem frond willow ivy fern'.split())
 out=[];pages=[p for p in pk['pages']];PH={}
 def emit(z,m,s,P,Nn,Rg,C,Mt,I,L=None,K=None,U=None,LU=None,pg=-1):
     C=np.where(Mt[:,None]>.75,C*.5+.5*np.array([.93,.84,.7],np.float32),C)

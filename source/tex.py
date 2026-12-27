@@ -54,7 +54,7 @@ def blocks(n,w,h,pal,grout,gw,rnd,seed,off=.5,rough=.8,nz=.12,rd=2.,glaze=0):
     if glaze:H+=((u-.5)*r.normal(0,.5,k)[b]+(v-.5)*r.normal(0,.5,k)[b])*1.2
     return A,H,np.where(g>.5,.85,rough+.05*f)
 N=1024
-save('maple',*boards(2048,28,['#d39a5c','#c98c4c','#dda76b','#bf8143','#d6a062','#cf9553'],'#5b3013',11,2.2),1.5)
+save('maple',*boards(2048,42,['#ebc184','#e3b571','#f0ca93','#dcaa66','#e9bc7b','#e2b36d','#eec58a'],'#946030',11,1.25,varn=.2,ln=(.22,.5)),1.1)
 save('worn',*boards(N,14,['#8d7a66','#7d6b59','#9a8871','#6f5f50','#85715d'],'#261b13',23,2.4,wear=1),2.2)
 save('plank',*boards(512,8,['#a46b41','#955f39','#b27a4c','#8a5633'],'#3a1f10',31,2.2,True,.5,ln=(1,1)),2)
 # parquet: basket weave of four-strip squares
@@ -103,6 +103,8 @@ seam=np.exp(-((X-2)/1.4)**2);A*=(1-.22*seam)[...,None];rt=np.random.default_rng(
 for k in range(46):
     x,y=rt.random(2)*n;cv2.ellipse(sp,(int(x),int(y)),(int(rt.uniform(2,17)),int(rt.uniform(2,13))),rt.uniform(0,180),0,360,float(rt.uniform(.2,.8)),-1,cv2.LINE_AA)
 sp=cv2.GaussianBlur(sp,(0,0),2.2);A*=(1-.45*sp)[...,None];save('cpt',A,lp*.5+f*.55-seam*1.2,np.full((n,n),.96)-.1*sp,1.)
+# the pink quarry tile every eighties mall was finished in
+save('ptile',*blocks(1024,128,128,['#d8a593','#dcae9d','#cf9a87','#e0b5a5','#d39f8d'],'#b7a89e',4,.03,370,off=0,rough=.3,nz=.05,glaze=.6),1.2)
 # furniture veneer: long soft grain, no seams, light enough to tint
 n=1024;Y,X=np.mgrid[0:n,0:n].astype(np.float32);w1=fbm(n,2.8,.35,1.6,seed=350);w2=fbm(n,1.5,.12,3.2,seed=351);w3=fbm(n,.9,.05,5,seed=352);ring=np.sin((Y/n*2*np.pi*9)+w1*2.6+np.sin(X/n*2*np.pi)*.8);por=np.clip(w3-1.35,0,1)
 A=lerp(np.ones((n,n,3))*hx('#e2c09a'),hx('#c0936a'),(np.clip(.42+.26*ring+.16*w2,0,1))[...,None]);A*=(1-.3*por+.035*w3)[...,None];save('wood',A,-.35*por+.05*w2,.36+.05*w2+.15*por,.7)
