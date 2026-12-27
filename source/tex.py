@@ -97,6 +97,12 @@ A=np.asarray(Image.open('tex/vct.jpg'),np.float32)/255;n=1024;q=128;Y,X=np.mgrid
 gone=np.zeros(64,bool);gone[[9,18,45,53]]=1;br=np.zeros(64,bool);br[[2,17,29,38,51,60]]=1;st=fbm(n,2.8,seed=321);cr=np.abs(fbm(n,2.3,seed=322));edge=fbm(n,2,seed=323)*7;G=gone[tid]&(e>1+0*edge);G=G|(br[tid]&((u+v*.8+edge*3)<96));crack=(1-sm(.0,.055,cr))*(br[tid]|(np.roll(br,3)[tid]))*(~G)
 A=A*np.array([.84,.79,.66]);A=lerp(A,A*np.array([.55,.46,.34]),(sm(.2,2,st)*.8)[...,None]);A*=(1-.7*crack-.3*(1-sm(.5,3,e)))[...,None];glue=hx('#2a231c')*(1+.35*fbm(n,1.6,.5,3,seed=324)*.3+.2*np.sin(X*.35+fbm(n,2.6,seed=325)*2))[...,None];A=lerp(A,glue,G.astype(np.float32)[...,None]);dst=fbm(n,2.2,seed=326);A=lerp(A,hx('#9a8f7c'),(np.clip(dst*.16+.1,0,.4))[...,None])
 save('oldvct',A,(~G)*2.2-crack*1.6+.12*fbm(n,1.3,seed=327),.42+.12*np.abs(st)+.3*G+.1*np.clip(dst,0,1),1.5)
+# thirty years of feet on department store carpet
+n=1024;Y,X=np.mgrid[0:n,0:n].astype(np.float32);f=fbm(n,.45,seed=360);g=fbm(n,2.5,seed=361);s1=fbm(n,2.9,seed=362);s2=fbm(n,2.1,seed=363);lp=np.sin(X*np.pi/2.5)*np.sin(Y*np.pi/2.5);A=np.ones((n,n,3))*.84*(1+.1*f+.07*g+.06*lp)[...,None];st=sm(1.05,1.7,s1)*.42+sm(1.6,2.2,s2)*.3;A=lerp(A,A*np.array([.62,.55,.46]),st[...,None]);A*=(1+.07*sm(.4,1.8,-s1))[...,None]
+seam=np.exp(-((X-2)/1.4)**2);A*=(1-.22*seam)[...,None];rt=np.random.default_rng(364);sp=np.zeros((n,n),np.float32)
+for k in range(46):
+    x,y=rt.random(2)*n;cv2.ellipse(sp,(int(x),int(y)),(int(rt.uniform(2,17)),int(rt.uniform(2,13))),rt.uniform(0,180),0,360,float(rt.uniform(.2,.8)),-1,cv2.LINE_AA)
+sp=cv2.GaussianBlur(sp,(0,0),2.2);A*=(1-.45*sp)[...,None];save('cpt',A,lp*.5+f*.55-seam*1.2,np.full((n,n),.96)-.1*sp,1.)
 # furniture veneer: long soft grain, no seams, light enough to tint
 n=1024;Y,X=np.mgrid[0:n,0:n].astype(np.float32);w1=fbm(n,2.8,.35,1.6,seed=350);w2=fbm(n,1.5,.12,3.2,seed=351);w3=fbm(n,.9,.05,5,seed=352);ring=np.sin((Y/n*2*np.pi*9)+w1*2.6+np.sin(X/n*2*np.pi)*.8);por=np.clip(w3-1.35,0,1)
 A=lerp(np.ones((n,n,3))*hx('#e2c09a'),hx('#c0936a'),(np.clip(.42+.26*ring+.16*w2,0,1))[...,None]);A*=(1-.3*por+.035*w3)[...,None];save('wood',A,-.35*por+.05*w2,.36+.05*w2+.15*por,.7)

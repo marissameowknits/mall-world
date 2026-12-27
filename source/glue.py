@@ -14,6 +14,12 @@ logic=r(logic,"wob(X(cz)-5*s,t?Y(26):Y(-14),10*s,12*s)","wob(X(cz)-5*s,t?Y(26):Y
 sk=re.sub(r"const poseMann=.*?\n","const poseMann=()=>{for(const m of mann){m.m.position.set(m.x,m.y,m.z);m.m.rotation.y=m.r;m.m.updateMatrixWorld()}};\n",sk)
 i=sk.index(" let a=0;FS.forEach");sk=sk[:i]+" FS.forEach((f,i)=>{FU[i]=f.v;tubesM[i].value=f.v});U.uF.value.set(...FU);const n=mats['neonV|-1|0'];if(n)n.uniforms.uFl.value.setScalar(.12+1.05*FS[0].v)}\n"
 step=r(step,"|0]);\n","|0]);\n") if "|0]);\n" in step else step
+# Vesper's is a real store now: normal gravity, and wheels roll on the waxed aisle but not on carpet
+step=r(step,"low=zoneNow=='dept',","low=false,shop=zoneNow=='dept',")
+step=r(step,"glide=S.sk&&!wet&&!low&&!rough","glide=S.sk&&!wet&&!rough&&!(shop&&!waxed(S.x,S.z,S.y))")
+step=r(step,"if(low)for(const m of mann)","if(shop)for(const m of mann)")
+step=r(step,"say('Nobody has shopped here in years. Dust grabs your wheels, but you feel lighter. Try a long jump.',5)","say('This store closed years ago. Somebody still pays for most of the lights. Wheels only roll on the waxed aisle.',6)")
+step=r(step,'const zoneOf=','const waxed=(x,z,y)=>{const a=Math.abs(x);return a<2.1&&z>-73.5&&y<3||a<12.1&&(z<-70.5&&z>-73.5||z<-91.5&&z>-94.5)||a>9.1&&a<12.1&&z<-70.5&&z>-94.5||x<-12&&z<-80.5&&z>-83.1||y<3&&x>12&&(z<-62.3&&z>-80.7||z<-82.9)};\nconst zoneOf=')
 # seat back
 step=r(step,'S.x=g.x-Math.sin(q)*.3;S.z=g.z-Math.cos(q)*.3;S.y=-.62+g.y+.3;','S.x=g.x-Math.sin(q)*.5;S.z=g.z-Math.cos(q)*.5;S.y=-.44+g.y+.3;')
 places=open('parts/a_places.js').read()+"\n"

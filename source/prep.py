@@ -32,7 +32,7 @@ def free(p):
     return p[ok]
 def cloud(n,b,ys):
     y=np.array(ys)[rng.integers(0,len(ys),n)];return free(np.stack([rng.uniform(b[0]+.2,b[2]-.2,n),y,rng.uniform(b[1]+.2,b[3]-.2,n)],1).astype(np.float32))
-pts=np.concatenate([cloud(9000,[-22,-60,22,60],[1.6,.6,7.6,7.6,2.7]),cloud(2500,[-5,-60,5,60],[1.6,4,7.6,9,-.4]),cloud(700,[2,36,13,60],[1.4]),cloud(4500,d['Z']['dept']['b'],[.6,1.6,4.4,7.3,10,12.8]),cloud(4500,[26,-26,100,14],[.8,1.6]),cloud(3500,d['Z']['river']['b'],[1.6,3.3,.7]),*[cloud(3000,d['Z'][z]['b'],h) for z,h in(('cine',[7.6,8.5,10.5,12.6]),('water',[1.6,.6,5,9.6]),('hotel',[7.6]),('school',[1.6]),('train',[1.6,.6]),('beach',[7.7,8.2]))]])
+pts=np.concatenate([cloud(9000,[-22,-60,22,60],[1.6,.6,7.6,7.6,2.7]),cloud(2500,[-5,-60,5,60],[1.6,4,7.6,9,-.4]),cloud(700,[2,36,13,60],[1.4]),cloud(7500,d['Z']['dept']['b'],[1.6,.6,1.6,7.6,6.6,3.2]),cloud(4500,[26,-26,100,14],[.8,1.6]),cloud(3500,d['Z']['river']['b'],[1.6,3.3,.7]),*[cloud(3000,d['Z'][z]['b'],h) for z,h in(('cine',[7.6,8.5,10.5,12.6]),('water',[1.6,.6,5,9.6]),('hotel',[7.6]),('school',[1.6]),('train',[1.6,.6]),('beach',[7.7,8.2]))]])
 print('view points',len(pts),'tris',nt)
 # light probes: a grid at body height
 Pr=[];G=[]

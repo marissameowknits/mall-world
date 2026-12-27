@@ -2,7 +2,7 @@
 const T=THREE;let _s=20261226;const R=()=>{_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rr=(a,b)=>a+R()*(b-a),PI=Math.PI,HP=PI/2;
 /* metres per texture tile */
-const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
+const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
 const Z={
  con:{b:[-26,-60,26,60],y:0,amb:[.42,.38,.35]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-20,60,42,128],y:0,amb:[.3,.33,.46]},
  cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},train:{b:[-66,18,-26,54],y:0,amb:[.28,.32,.32]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]}},ZK=Object.keys(Z);
