@@ -32,7 +32,7 @@ const MT={maple:[.8,.62,.05,1],worn:[1.3,.9,.045,1,'PUDDLE'],parq:[.8,.72,.045,1
 const mats={};let W;
 function material(m,pg,circ){const k=m+'|'+pg+'|'+circ;if(mats[k])return mats[k];const d={},u={...U,uQo:{value:V3(0,0,0)},uQs:{value:V3(1,1,1)}};let vs=SH.vs,fs=SH.fs,o={};
  if(m=='glow'||m.startsWith('neon')||m=='artem'){fs=SH.glow;const g={glow:[2.1,2.1,2.1],neon:[2.6,2.6,2.6],neonV:[2.4,2.4,2.4],neonExit:[2.4,2.4,2.4],artem:[1.15,1.15,1.15]}[m];u.uGain={value:V3(...g)};u.uFl={value:V3(1,1,1)};if(m!='glow'&&m!='artem')d.NEON=1;if(m=='artem'){d.TEXD=d.UVS=1;u.tMap={value:TXR.art};u.uUl={value:new T.Vector2()};u.uUs={value:new T.Vector2(1,1)}}}
- else if(m=='sky'){fs=SH.sky;u.tSky={value:TXR[circ]};u.uSk={value:circ=='night'?1.15:.85}}
+ else if(m=='sky'){fs=SH.sky;u.tSky={value:TXR[circ]};u.uSk={value:circ=='night'?1.15:circ=='day'?2.0:.85}}
  else if(m=='glass'){fs=SH.glass;o={transparent:true,depthWrite:false,side:T.DoubleSide}}
  else{if(pg>=0){d.LM=1;u.tLm={value:TXR['lm'+pg]};if(circ){d.CIRC=1;u.tLk={value:TXR['lk'+pg]}}}else if(circ)d.CIRC=1;
   if(MT[m]){const p=MT[m];d.TEXD=d.NRM=d.UVS=1;const t=m=='pool'?'tile':m;u.tMap={value:TXR[t]};u.tNrm={value:TXR[t+'_n']};u.uMat={value:V3(p[0],p[1],p[2])};if(p[3])d.PLANAR=1;if(p[4]){d[p[4]]=1;u.tWater={value:TXR.water};u.tNoise={value:TXR.noise}}}

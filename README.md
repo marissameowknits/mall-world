@@ -2,7 +2,7 @@
 
 A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow gym-style wooden floors, ride swans down the canal, get lost in an endless food court, and climb through Vesper's, an abandoned department store with flickering lights. Nine keepsakes are hidden around the building. The exit opens once you have all of them.
 
-The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings, skylights edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable, transportation-themed courts). Every store name and sign in the game is made up.
+The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings, skylights edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable, transportation-themed courts). The middle of the hall is 18 m wide and open to a glass roof more than 17 m up, with a clear view from the front doors to Vesper's 120 m away. Every store name and sign in the game is made up.
 
 ## Play
 
