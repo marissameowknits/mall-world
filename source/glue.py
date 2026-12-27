@@ -18,7 +18,7 @@ step=r(step,"|0]);\n","|0]);\n") if "|0]);\n" in step else step
 # Vesper's is a real store now: normal gravity, and wheels roll on the waxed aisle but not on carpet
 step=r(step,"low=zoneNow=='dept',","low=false,shop=zoneNow=='dept',")
 step=r(step,"glide=S.sk&&!wet&&!low&&!rough","glide=S.sk&&!wet&&!rough&&!(shop&&!waxed(S.x,S.z,S.y))")
-step=r(step,"if(low)for(const m of mann)","if(shop)for(const m of mann)")
+step=r(step,"if(low)for(const m of mann)if(Math.abs(m.y-S.y)<1.2)bump(m.x,m.z,.62);","for(const m of mann)if(Math.abs(m.y-S.y)<1.2)mBump(m);")
 step=r(step,"say('Nobody has shopped here in years. Dust grabs your wheels, but you feel lighter. Try a long jump.',5)","say('This store closed years ago. Somebody still pays for most of the lights. Wheels only roll on the waxed aisle.',6)")
 step=r(step,'const zoneOf=','const waxed=(x,z,y)=>{const a=Math.abs(x);return a<2.1&&z>-73.5&&y<3||a<12.1&&(z<-70.5&&z>-73.5||z<-91.5&&z>-94.5)||a>9.1&&a<12.1&&z<-70.5&&z>-94.5||x<-12&&z<-80.5&&z>-83.1||y<3&&x>12&&(z<-62.3&&z>-80.7||z<-82.9)};\nconst zoneOf=')
 # nobody chases you, nothing runs out, nothing to collect, nothing pops up, and no way out

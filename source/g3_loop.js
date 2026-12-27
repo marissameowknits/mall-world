@@ -45,12 +45,12 @@ function loop(now){requestAnimationFrame(loop);const raw=now-last;if(last&&mode=
  if(!live){const a=calm?.6:tt*.05,k=calm?0:tt*1.1%88;cam.position.set(-6.6+Math.sin(a*1.7)*.8,2.1+Math.sin(a*2)*.5,56-k);cam.rotation.set(.05,-.12+Math.sin(a*1.3)*.24,0);zoneNow='con'}
  else{const sw=S.sk&&S.on&&!calm&&S.ride<0?Math.min(1,Math.hypot(S.hx,S.hz)/5):0;cam.position.set(S.x+Math.cos(S.yaw)*Math.sin(stride)*.045*sw,eye+Math.cos(stride*2)*.016*sw,S.z-Math.sin(S.yaw)*Math.sin(stride)*.045*sw);cam.rotation.set(S.pitch,S.yaw,lean+Math.sin(stride)*.011*sw)}
  const P=cam.position,lk=LOOKS[zoneNow];const e=fr<4||self.__fast?1:.05;U.uFog.value.lerp(lk[0],e);U.uFN.value.x+=(lk[1]-U.uFN.value.x)*e;U.uFN.value.y+=(lk[2]-U.uFN.value.y)*e;expo+=(lk[3]-expo)*e;wb.lerp(lk[4],e);scene.userData.far=Math.min(150,U.uFN.value.y+4);
- seeZones(P);seeShops(P);mannStep(P);
+ seeZones(P);seeShops(P);mannStep(mode=='play'?dt:0);
  shadeStep(live&&mode=='play'?dt:0);
  /* your own body */
  if(live){const v=calm?0:Math.min(1,Math.hypot(S.hx,S.hz)/5);L_.set(you.b,S.ride>=0?L_.sit(0):S.sk?L_.skate(stride,v):L_.stand(0));you.rotation.y=S.yaw+Math.PI;const bk=S.ride>=0?0:.1;you.position.set(S.x+Math.sin(S.yaw)*bk,S.ride>=0?S.y+.32:S.y+(S.sk?.074:0),S.z+Math.cos(S.yaw)*bk);you.visible=S.pitch<-.32||S.ride>=0;you.material.uniforms.uHide.value=1;shine(you.material,S.x,S.y+1,S.z);shine(you.cap.material,S.x,S.y+1,S.z);you.cap.visible=true}else you.visible=false;
  for(const b of blobs){const o=b.o,y=o.position.y;b.m.visible=o.visible;b.m.position.set(o.position.x,y+.011,o.position.z);b.m.scale.setScalar(b.s)}
- if(D_()){for(const m of mann)shine(m.m.material,m.x,m.y+1,m.z,'dept')}
+ for(const m of mann)if(G[m.zn].visible)shine(m.m.material,m.x,m.y+1,m.z,m.zn)
  if(G.beach.visible){wheel.rotation.z=-tt*.12;cabins.forEach((c,i)=>{const a=i*Math.PI/6+tt*.12;c.position.set(Math.sin(a)*5,Math.cos(a)*5,0);const h=c.userData.c;c.material.uniforms.uTop.value.set(...lin3(h,1.1));c.material.uniforms.uSide.value.set(...lin3(h,.9));c.material.uniforms.uBot.value.set(...lin3(h,.6))});wheel.children[0].material.uniforms.uTop.value.set(1,.8,.65);wheel.children[0].material.uniforms.uSide.value.set(.95,.7,.55)}
  if(zoneNow=='cine'&&P.x>37&&S&&fr%(Q.lvl>1?2:4)==0){scene.matrixWorldAutoUpdate=false;scene.updateMatrixWorld(true);if(U.tEnv.value)film();you.visible=S.pitch<-.32;you.material.uniforms.uHide.value=1}
  draw()}
@@ -60,5 +60,5 @@ const start=async d=>{try{all=Object.values(SIZE).reduce((a,b)=>a+b,0);const dec
  const[j,b,pb,pj]=await Promise.all([pull('data/mall.json').then(dec),pull('data/mall-data.json').then(b64).then(inflate),pull('data/people-data.json').then(b64),pull('data/people.json').then(dec),...jobs,Promise.race([Promise.all(['40px Shrikhand','800 40px Outfit','40px "Gochi Hand"'].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))])]);W={j,bin:b};L_=PeopleLib(T,pb,pj);
  {const s=J=>0;const so=new Float32Array(b,j.solids,j.ns*6);for(let i=0;i<j.ns;i++)solids.push([...so.subarray(i*6,i*6+6)]);hash();solids.length=0}
  buildScene();size();W.ok=1;$('play').disabled=$('wander').disabled=false;reset();W.bin=null;if(d&&d.s)begin(d.s);
- self.__wind=j.spots.wind;self.__mw={get S(){return S},Z,begin,fresh,zoneOf,blocked,floorAt,ren,K,step,set mode(m){mode=m;show()},get mode(){return mode},get zone(){return zoneNow},lifts,openMap,sh_,shade,shadeStep,unseen,MP,ride,act,world,mann,cam,Q,size,pieces,set dark(v){dark=v}};requestAnimationFrame(loop)}catch(e){console.error(e.stack||e);$('intro').textContent='The mall didn\'t load. Check your connection and reload the page.';$('play').textContent='Not loaded'}};
+ self.__wind=j.spots.wind;self.__mw={get S(){return S},Z,begin,fresh,zoneOf,blocked,floorAt,ren,K,step,set mode(m){mode=m;show()},get mode(){return mode},get zone(){return zoneNow},lifts,openMap,sh_,shade,shadeStep,unseen,MP,chase,CH,cg:()=>cG,ride,act,world,mann,cam,Q,size,pieces,set dark(v){dark=v}};requestAnimationFrame(loop)}catch(e){console.error(e.stack||e);$('intro').textContent='The mall didn\'t load. Check your connection and reload the page.';$('play').textContent='Not loaded'}};
 const hot=self.claude&&self.claude.hot;hot&&hot.snapshot&&hot.snapshot(()=>({s:mode=='play'||mode=='map'||paused()?S:null}));hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});

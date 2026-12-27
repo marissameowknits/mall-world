@@ -16,7 +16,7 @@ function buildScene(){
  you=L_.rig('hoodie_sk',dynMat({pal:[SK[0],0xff6f59,0x3f5f8a,0x3a2418,0xf6f2ea,0xffd45e,0x9aa0a0,0]}));D(you);{const c=new T.Mesh(new T.SphereGeometry(1,20,8));const g=c.geometry,n=g.attributes.position.count;g.setAttribute('pid',new T.BufferAttribute(new Uint8Array(n).fill(1),1));c.scale.set(.14,.03,.105);c.position.set(0,.03,-.005);const m2=dynMat({pal:[SK[0],0x3f5f8a]});c.material=m2;you.cap=c;you.b[0].add(c)}
  /* mannequins */
  MP.forEach((p,k)=>{for(const b of[0,1]){const o=L_.bake('mann'+b,p),q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(o.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(o.n,3));q.setAttribute('pid',o.id);q.setIndex(o.i);(mg[b]=mg[b]||[])[k]=q}});
- J.spots.mann.forEach((p,i)=>{const b=i%2,k=i%MP.length,m=new T.Mesh(mg[b][k],dynMat({pal:[0xb9ab98,[0x8a4a48,0x4a6a6a,0x8a7a4a][i%3],0,0,0,0x3a3632]}));G.dept.add(m);mann.push({x:p[0],y:p[1],z:p[2],hx:p[0],hz:p[2],r:p[4],b,k,m,seen:0,n:0})});poseMann();
+ J.spots.mann.forEach((p,i)=>{const b=i%2,k=i%MP.length,m=new T.Mesh(mg[b][k],dynMat({pal:[0xb9ab98,[0x8a4a48,0x4a6a6a,0x8a7a4a][i%3],0,0,0,0x3a3632]}));G.dept.add(m);mann.push({x:p[0],y:p[1],z:p[2],hx:p[0],hz:p[2],r:p[4],b,k,m,zn:'dept',t:0,seen:0,n:0})});poseMann();
  /* swans */
  boatC=new T.CatmullRomCurve3([[0,-58.6],[0,-40],[0,-10],[2.9,-4.6],[3.15,0],[2.9,4.6],[0,10],[0,30],[.5,36.6],[2.6,38.1],[7,38.1],[10.4,38.9],[11.2,42],[11.2,68],[12,76],[15.6,88],[16,99],[15.4,108],[11.4,117],[11,127.5]].map(p=>V3(p[0],-.3,p[1])),false,'centripetal');boatC.arcLengthDivisions=600;boatL=boatC.getLength();for(let i=0;i<6;i++){const g=thing('swan');D(g);ride.push({g,u:(i+.42)/6})}
  /* moving stairs */
