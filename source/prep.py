@@ -32,13 +32,15 @@ def free(p):
     return p[ok]
 def cloud(n,b,ys):
     y=np.array(ys)[rng.integers(0,len(ys),n)];return free(np.stack([rng.uniform(b[0]+.2,b[2]-.2,n),y,rng.uniform(b[1]+.2,b[3]-.2,n)],1).astype(np.float32))
-pts=np.concatenate([cloud(9000,[-22,-60,22,60],[1.6,.6,7.6,7.6,2.7]),cloud(2500,[-5,-60,5,60],[1.6,4,7.6,9,-.4]),cloud(700,[2,36,13,60],[1.4]),cloud(7500,d['Z']['dept']['b'],[1.6,.6,1.6,7.6,6.6,3.2]),cloud(4500,[26,-26,100,14],[.8,1.6]),cloud(3500,d['Z']['river']['b'],[1.6,3.3,.7]),cloud(2500,[-13.2,60.2,-6,76],[1.6,.7,3.6,4.8]),cloud(2000,[-42,-50,-26.2,-34],[1.6,.7,3.6,4.8]),*[cloud(3000,d['Z'][z]['b'],h) for z,h in(('cine',[7.6,8.5,10.5,12.6]),('water',[1.6,.6,5,9.6]),('hotel',[7.6]),('school',[1.6]),('beach',[7.7,8.2]))]])
+pts=np.concatenate([cloud(9000,[-22,-60,22,60],[1.6,.6,7.6,7.6,2.7]),cloud(2500,[-5,-60,5,60],[1.6,4,7.6,9,-.4]),cloud(700,[2,36,13,60],[1.4]),*[cloud(6000,d['Z'][z]['b'],[1.6,.6,1.6,7.6,6.6,3.2]) for z in('hollis','weldon')],cloud(7500,d['Z']['dept']['b'],[1.6,.6,1.6,7.6,6.6,3.2]),cloud(4500,[26,-26,100,14],[.8,1.6]),cloud(3500,d['Z']['river']['b'],[1.6,3.3,.7]),cloud(2500,[-13.2,60.2,-6,76],[1.6,.7,3.6,4.8]),cloud(2000,[-42,-50,-26.2,-34],[1.6,.7,3.6,4.8]),*[cloud(3000,d['Z'][z]['b'],h) for z,h in(('cine',[7.6,8.5,10.5,12.6]),('water',[1.6,.6,5,9.6]),('hotel',[7.6]),('school',[1.6]),('beach',[7.7,8.2]))]])
 print('view points',len(pts),'tris',nt)
 # light probes: a grid at body height
 Pr=[];G=[]
 def grid(z,x0,z0,x1,z1,y,st=3.):
     nx=int((x1-x0)/st)+1;nz=int((z1-z0)/st)+1;G.append([z,x0,z0,y,st,nx,nz,len(Pr)]);[Pr.append([x0+i*st,y,z0+j*st,ZK.index(z)]) for j in range(nz) for i in range(nx)]
 grid('con',-13,-59,14,61,1.);grid('con',-13,-59,14,61,7.);grid('dept',-25,-99,26,-60,1.);grid('dept',-25,-99,26,-60,6.8);grid('food',27,-24,75,13,1.);grid('river',-19,61,41,127,1.);grid('cine',27,-25,66,14,7.6);grid('water',-65,-29,-26,14,1.);grid('hotel',-65,19,-26,54,7);grid('school',27,19,66,54,1);grid('beach',27,19,66,54,7.2)
+for z in('hollis','weldon'):
+    b=d['Z'][z]['b'];[grid(z,b[0]+1,b[1]+1,b[2],b[3],y) for y in(1.,7.)]
 grid('wind',-122,-92,-6,106,1.2,3.)
 Pr=np.array(Pr,'<f4')
 amb=np.array([d['Z'][z]['amb'] for z in ZK],'<f4')
@@ -57,15 +59,15 @@ np.save('/tmp/tvis.npy',vis)
 PG=2048;pages=[]
 def dens(q):
     z,m,n=q[1],q[0],q[6]
-    d_={'con':8.6,'dept':8,'food':8,'river':5,'hotel':7,'cine':5}.get(z,5)
-    if n[1]>.5 and m in('maple','parq','carpet','worn'):d_*=1.25
+    d_={'con':8.6,'dept':8,'food':8,'river':5,'hotel':7,'cine':5,'hollis':9,'weldon':9}.get(z,5)
+    if n[1]>.5 and m in('maple','parq','carpet','worn') and z not in('hollis','weldon'):d_*=1.25
     if n[1]<-.5:d_*=.7
     if m=='sand' or m=='grass':d_=3.5
     if z=='food' and q[2]>=2:d_=1
     return d_
-grp=lambda q:0 if q[1]=='con' else 1 if q[1]=='dept' else 3 if q[1]=='food' and q[2]>=2 else 2
+grp=lambda q:0 if q[1]=='con' else 1 if q[1]=='dept' else 4 if q[1] in('hollis','weldon') else 3 if q[1]=='food' and q[2]>=2 else 2
 off=0;info={}
-for g in range(4):
+for g in(0,1,2,4,3):
     it=[]
     for i,q in enumerate(Q):
         if not seen[i] or grp(q)!=g:continue

@@ -1,12 +1,22 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through Vesper's, an abandoned department store with flickering lights.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through three department stores: Vesper's, which is abandoned and has flickering lights, and two that are still open, Hollis & Grant and Weldon's.
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall.
 
-Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In Vesper's, the mannequins change pose and place every time you look away, and they never move while you can see them. A few of them follow you: each time they are out of sight they come closer, until one is standing right behind you. When you leave, they line up inside the entrance. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
+Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In all three department stores, the mannequins change pose and place every time you look away, and they never move while you can see them. A few of them follow you: each time they are out of sight they come closer, until one is standing right behind you. When you leave a store, they line up inside its entrance. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
 The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. Every store name and sign in the game is made up.
+
+## The department stores
+
+Each one has two floors joined by escalators. The escalators in the two open stores run, one up and one down.
+
+| Store | Where | What is inside |
+| --- | --- | --- |
+| Vesper's | One end of the main hall | Closing sale signs, empty racks, failing lights |
+| Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, china, lamps, frames, and customer service upstairs |
+| Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, furniture, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
 ## Play
 
@@ -38,7 +48,7 @@ The page has to be served this way. A double click on `index.html` will not load
 
 ## Accessibility
 
-The game has no sound, so nothing is missed without it. Flicker in Vesper's is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on.
+The game has no sound, so nothing is missed without it. Flicker is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on.
 
 ## What is inside
 
@@ -49,7 +59,7 @@ The game has no sound, so nothing is missed without it. Flicker in Vesper's is l
 | `tex/` | Surface textures, light maps, signs, and product packaging |
 | `source/` | The scripts that build everything above |
 
-The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds 44 more storefronts, some open, most gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
+The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds 41 more storefronts and the two open department stores, some open, most gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
 
 ## Adjust
 
@@ -68,4 +78,4 @@ npm install
 bash build.sh
 ```
 
-`build.sh` draws the textures, builds the mall, traces the light (about seven minutes on two cores), and writes the finished site to `source/site/`.
+`build.sh` draws the textures, builds the mall, traces the light (about ten minutes on two cores), and writes the finished site to `source/site/`.

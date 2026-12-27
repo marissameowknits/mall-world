@@ -50,14 +50,14 @@ sk=r(sk,"say(S.rd?'':'The Floorwalker can\\'t follow you on the water.',S.rd?.01
 logic=r(logic,"$('end').classList.toggle('on',mode=='end');","")
 logic=r(logic,"$('again').onclick=()=>{S=null;mode='title';show()};","")
 # map: the loop is drawn as it really is
-logic=r(logic,"s=W/208,ph=138*s,h=ph*2+60","s=W/234,ph=196*s,h=ph+142*s+60");logic=r(logic,"X=z=>(z+104)*s","X=z=>(z+110)*s");logic=r(logic,"S.got.includes(k)?'#8fd0a666':","")
-logic=r(logic,"for(const k of ZK){const a=Z[k];if(k!='con'&&a.l!=l)continue;","if(!l){const p=self.__wind.pts,sn=S.seen.includes('wind');g.lineJoin=g.lineCap='round';for(const[w,c]of sn?[[12.5,'#22335c'],[11,'#f3d28a']]:[[12,'#22335c22']]){g.lineWidth=w*s;g.strokeStyle=c;g.beginPath();for(let i=0;i<p.length;i+=6)g[i?'lineTo':'moveTo'](X(p[i+1]),Y(p[i]));g.lineTo(X(-42),Y(-14));g.stroke()}g.lineWidth=2}for(const k of ZK){const a=Z[k];if(k=='wind'||k!='con'&&a.l!=l)continue;")
-logic=r(logic,"const mx=Math.min(66,S.x),mz=Math.min(100,S.z);","const mx=Math.max(-118,Math.min(66,S.x)),mz=Math.max(-102,Math.min(102,S.z));")
+logic=r(logic,"s=W/208,ph=138*s,h=ph*2+60","s=W/250,ph=218*s,h=ph+142*s+60");logic=r(logic,"X=z=>(z+104)*s","X=z=>(z+110)*s");logic=r(logic,"S.got.includes(k)?'#8fd0a666':","")
+logic=r(logic,"for(const k of ZK){const a=Z[k];if(k!='con'&&a.l!=l)continue;","if(!l){const p=self.__wind.pts,sn=S.seen.includes('wind');g.lineJoin=g.lineCap='round';for(const[w,c]of sn?[[12.5,'#22335c'],[11,'#f3d28a']]:[[12,'#22335c22']]){g.lineWidth=w*s;g.strokeStyle=c;g.beginPath();for(let i=0;i<p.length;i+=6)g[i?'lineTo':'moveTo'](X(p[i+1]),Y(p[i]));g.lineTo(X(-42),Y(-14));g.stroke();for(const k of AK)if(S.seen.includes(k)){const b=Z[k].b;g.lineCap='butt';g.beginPath();k=='hollis'?(g.moveTo(X(92),Y(-30.2)),g.lineTo(X(b[1]),Y(-30.2))):(g.moveTo(X(3.7),Y(-102)),g.lineTo(X(3.7),Y(b[2])));g.stroke();g.lineCap='round'}}g.lineWidth=2}for(const k of ZK){const a=Z[k];if(k=='wind'||k!='con'&&a.l!=l)continue;")
+logic=r(logic,"const mx=Math.min(66,S.x),mz=Math.min(100,S.z);","const mx=Math.max(-146,Math.min(66,S.x)),mz=Math.max(-102,Math.min(136,S.z));")
 i=logic.index(" $('list').innerHTML=KEYS.map");j=logic.index("\n",i);logic=logic[:i]+"}"+logic[j:]
 # the loop: curved walls
 logic=r(logic,"const blocked=(x,z,y,r=.35)=>{","""const WX={};function wloc(x,z){const w=W.j.spots.wind,p=w.pts,n=p.length/3;let b=1e9,bi=0;for(let i=0;i<n;i++){const dz=p[i*3+1]-z,dx=p[i*3]-x;if(dz>13||dz<-13||dx>13||dx<-13)continue;const d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}const a=p[bi*3+2];WX.s=bi*.5;WX.u=b>400?99:(x-p[bi*3])*Math.cos(a)-(z-p[bi*3+1])*Math.sin(a);return WX}
 const wmods=[];function wblock(x,z,y,r){if(!wmods.length)for(const m of W.j.spots.wind.mods)wmods.push(m);const w=wloc(x,z),t=Math.max(0,Math.min(1,(w.s-2)/11)),h=3.86+1.62*t*t*(3-2*t);let ok=Math.abs(w.u)<h-r;for(const m of wmods){const dx=x-m[2],dz=z-m[3];if(dx*dx+dz*dz>150)continue;const px=14+m[0]*dx+m[1]*dz,pz=m[4]-m[1]*dx+m[0]*dz;if(m[5]&&px>12.6&&px<21.95-r&&Math.abs(pz)<5.48-r)ok=true;else if(px>25||px<7)continue;for(const b of m[6])if(b[4]>y+.56&&b[1]<y+1.72&&b[0]<px+r&&b[3]>px-r&&b[2]<pz+r&&b[5]>pz-r)return true}return!ok}
-const blocked=(x,z,y,r=.35)=>{if(y<5&&(z>60.1&&x<-4.9||x<-26.1&&(z<-30.5||z>54.5||x<-66.5))&&wblock(x,z,y,r))return true;""")
+const blocked=(x,z,y,r=.35)=>{if(y<5&&!inA(x,z)&&(z>60.1&&x<-4.9||x<-26.1&&(z<-30.5||z>54.5||x<-66.5))&&wblock(x,z,y,r))return true;""")
 # seat back
 step=r(step,'S.x=g.x-Math.sin(q)*.3;S.z=g.z-Math.cos(q)*.3;S.y=-.62+g.y+.3;','S.x=g.x-Math.sin(q)*.5;S.z=g.z-Math.cos(q)*.5;S.y=-.44+g.y+.3;')
 places=open('parts/a_places.js').read()+"\n"
@@ -76,9 +76,11 @@ for d,_,fs in os.walk('site'):
     for f in fs:
         p=os.path.join(d,f)[5:]
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
+step=r(step,"k=='dept'||k=='water'||","k=='dept'||k=='water'||AK.includes(k)||");logic=r(logic,"(S.y>4&&zoneNow!='dept'&&","(S.y>4&&!AK.includes(zoneNow)&&zoneNow!='dept'&&");logic=r(logic,"if(k!='con'&&k!='dept'&&k!='river')","if(k!='con'&&k!='dept'&&k!='river'&&!AK.includes(k))")
+lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read()+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k')+'})();\n'
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')

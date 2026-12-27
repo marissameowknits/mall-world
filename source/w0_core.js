@@ -5,7 +5,8 @@ const rr=(a,b)=>a+R()*(b-a),PI=Math.PI,HP=PI/2;
 const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,ptile:1.6,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
 const Z={
  con:{b:[-26,-60,26,60],y:0,amb:[.2,.18,.17]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-4.9,60,42,128],y:0,amb:[.17,.18,.25]},
- cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]},wind:{b:[-135,-110,-4.9,130],y:0,amb:[.05,.045,.045]}},ZK=Object.keys(Z);
+ cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]},wind:{b:[-135,-110,-4.9,130],y:0,amb:[.05,.045,.045]},
+ hollis:{b:[-50.63,102.98,-9.83,136.98],y:0,amb:[.16,.14,.11]},weldon:{b:[-147.1,-16.67,-113.1,24.13],y:0,amb:[.14,.145,.16]}},ZK=Object.keys(Z);
 let cur='con';const quads=[],mesh={},solids=[],lamps=[],conv=[],lifts=[],art=[],spots={ladies:[]},par=z=>z.replace(/F$/,'');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
 /* XF: while set, everything is built in a store's own frame and then turned and moved into place. LK dims lamps by place, GK dims glowing surfaces */
@@ -14,11 +15,13 @@ const xfp=p=>[XF.mx+XF.ix*(p[0]-14)-XF.iz*(p[2]-XF.zc),p[1],XF.mz+XF.iz*(p[0]-14
 const lamp=(x,y,z,c,r=14,i=.8,f=-1)=>{if(XF)[x,y,z]=xfp([x,y,z]);const k=LK?LK(x,y,z):1;if(k<=.012)return;lamps.push([x,y,z,...lin(hex(c)).map(v=>v*i*k),r,f,ZK.indexOf(par(cur))])};
 const solid=(a,b,c,d,e,f)=>{const q=[Math.min(a,d),b,Math.min(c,f),Math.max(a,d),e,Math.max(c,f)];if(XF)XF.sol&&XF.sol.push(q);else solids.push(q)};
 art.push=o=>{if(XF){o.P=xfp(o.P);o.A=xfn(o.A);o.B=xfn(o.B);o.n=xfn(o.n)}return Array.prototype.push.call(art,o)};
-const seg=(z,x,w)=>z=='wind'?WSEG:z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):0;
+/* the two open department stores are cut up by storey, and small things also by which ninth of the floor they stand on */
+let AUP=null;const acell=(x,w)=>{const p=XF?xfp([x,0,w]):[x,0,w],b=Z[cur].b,f=(v,a,c)=>Math.max(0,Math.min(2,Math.floor((v-a)/(c-a)*3)));return f(p[0],b[0],b[2])*3+f(p[2],b[1],b[3])};
+const seg=(z,x,w)=>AUP!==null?10+AUP:z=='wind'?WSEG:z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):0;
 const METAL=new Set([0xd9a441,0xf3cf7a,0xd8d8d8,0x9a9a94,0xb8bcb8,0xc4c8c4,0xd8dcd8,0x8a9290,0x8a9090,0x6a7070,0x999999,0xa8843e,0xb0b0b0]);
 let force=null;/* [rough,metal] override */
 const fin=(m,t)=>force||(m=='solid'?(METAL.has(t)?[.27,1]:t<0x303840?[.36,0]:[.46,0]):[.5,0]);
-const seg2=(z,x,w)=>INT!==null?INT:seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:1000+(z=='wind'?WSEG:z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
+const seg2=(z,x,w)=>INT!==null?INT:AUP!==null?2600+AUP+2*acell(x,w):seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:AUP!==null?2800+AUP+2*acell(x,w):1000+(z=='wind'?WSEG:z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
 const EMI={glow:1,neon:1,sky:1};
 const batch=(z,m,s)=>{const k=z+'|'+m+'|'+s;return mesh[k]||(mesh[k]={z,m,s,p:[],n:[],u:[],c:[],q:[],i:[]})};
 const mm=m=>m=='floor'?'maple':m=='plain'?'solid':m;
