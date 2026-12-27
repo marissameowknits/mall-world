@@ -4,25 +4,29 @@ const rr=(a,b)=>a+R()*(b-a),PI=Math.PI,HP=PI/2;
 /* metres per texture tile */
 const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,ptile:1.6,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
 const Z={
- con:{b:[-26,-60,26,60],y:0,amb:[1.05,1.16,1.36]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-20,60,42,128],y:0,amb:[.3,.33,.46]},
- cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},train:{b:[-66,18,-26,54],y:0,amb:[.28,.32,.32]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]}},ZK=Object.keys(Z);
+ con:{b:[-26,-60,26,60],y:0,amb:[.2,.18,.17]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-4.9,60,42,128],y:0,amb:[.17,.18,.25]},
+ cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},train:{b:[-66,18,-26,54],y:0,amb:[.28,.32,.32]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]},wind:{b:[-95,60,-4.9,400],y:0,amb:[.05,.045,.045]}},ZK=Object.keys(Z);
 let cur='con';const quads=[],mesh={},solids=[],lamps=[],conv=[],lifts=[],art=[],spots={ladies:[]},par=z=>z.replace(/F$/,'');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-const lamp=(x,y,z,c,r=14,i=.8,f=-1)=>lamps.push([x,y,z,...lin(hex(c)).map(v=>v*i),r,f,ZK.indexOf(par(cur))]);
-const solid=(a,b,c,d,e,f)=>solids.push([Math.min(a,d),b,Math.min(c,f),Math.max(a,d),e,Math.max(c,f)]);
-const seg=(z,x,w)=>z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):0;
+/* XF: while set, everything is built in a store's own frame and then turned and moved into place. LK dims lamps by place, GK dims glowing surfaces */
+let XF=null,LK=null,GK=null,WSEG=0;
+const xfp=p=>[XF.mx+XF.ix*(p[0]-14)-XF.iz*(p[2]-XF.zc),p[1],XF.mz+XF.iz*(p[0]-14)+XF.ix*(p[2]-XF.zc)],xfn=n=>[XF.ix*n[0]-XF.iz*n[2],n[1],XF.iz*n[0]+XF.ix*n[2]];
+const lamp=(x,y,z,c,r=14,i=.8,f=-1)=>{if(XF)[x,y,z]=xfp([x,y,z]);const k=LK?LK(x,y,z):1;if(k<=.012)return;lamps.push([x,y,z,...lin(hex(c)).map(v=>v*i*k),r,f,ZK.indexOf(par(cur))])};
+const solid=(a,b,c,d,e,f)=>{const q=[Math.min(a,d),b,Math.min(c,f),Math.max(a,d),e,Math.max(c,f)];if(XF)XF.sol&&XF.sol.push(q);else solids.push(q)};
+art.push=o=>{if(XF){o.P=xfp(o.P);o.A=xfn(o.A);o.B=xfn(o.B);o.n=xfn(o.n)}return Array.prototype.push.call(art,o)};
+const seg=(z,x,w)=>z=='wind'?WSEG:z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):0;
 const METAL=new Set([0xd9a441,0xf3cf7a,0xd8d8d8,0x9a9a94,0xb8bcb8,0xc4c8c4,0xd8dcd8,0x8a9290,0x8a9090,0x6a7070,0x999999,0xa8843e,0xb0b0b0]);
 let force=null;/* [rough,metal] override */
 const fin=(m,t)=>force||(m=='solid'?(METAL.has(t)?[.27,1]:t<0x303840?[.36,0]:[.46,0]):[.5,0]);
-const seg2=(z,x,w)=>INT!==null?INT:seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:1000+(z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
+const seg2=(z,x,w)=>INT!==null?INT:seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:1000+(z=='wind'?WSEG:z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
 const EMI={glow:1,neon:1,sky:1};
 const batch=(z,m,s)=>{const k=z+'|'+m+'|'+s;return mesh[k]||(mesh[k]={z,m,s,p:[],n:[],u:[],c:[],q:[],i:[]})};
 const mm=m=>m=='floor'?'maple':m=='plain'?'solid':m;
-function vert(b,p,n,u,c,q){b.p.push(p[0],p[1],p[2]);b.n.push(n[0],n[1],n[2]);b.u.push(u[0],u[1]);b.c.push(c[0],c[1],c[2]);b.q.push(q[0],q[1])}
+function vert(b,p,n,u,c,q){if(XF){p=xfp(p);n=xfn(n)}if(GK&&b.m=='glow'){const k=GK(p[0],p[1],p[2]);c=c.map(v=>v*k)}b.p.push(p[0],p[1],p[2]);b.n.push(n[0],n[1],n[2]);b.u.push(u[0],u[1]);b.c.push(c[0],c[1],c[2]);b.q.push(q[0],q[1])}
 /* one flat rectangle: P + a*A + b*B, a,b in 0..1; big ones get a light map, small ones light per corner */
 function rect(m,P,A,B,n,uv,t,o={}){m=mm(m);const z=par(o.g||cur),la=Math.hypot(...A),lb=Math.hypot(...B),c=[P[0]+(A[0]+B[0])/2,P[1]+(A[1]+B[1])/2,P[2]+(A[2]+B[2])/2],s=o.s!==undefined?o.s:seg(z,c[0],c[2]),q=fin(m,t);if(la<1e-4||lb<1e-4)return;
- if(!EMI[m]&&m!='glass'&&la>.55&&lb>.55&&la*lb>1.2&&!o.v){quads.push({m,z,s,P,A,B,n,la,lb,uv:[uv(0,0),uv(1,0),uv(0,1)],c:hex(t),q});return}
- const k=EMI[m]||m=='glass'?40:1.6,na=Math.max(1,Math.ceil(la/k)),nb=Math.max(1,Math.ceil(lb/k)),b=batch(z,m,o.s===undefined&&INT!==null?INT:s),st=b.p.length/3,col=hex(t);
+ if(!EMI[m]&&m!='glass'&&la>.55&&lb>.55&&la*lb>1.2&&!o.v&&z!='wind'){if(XF){P=xfp(P);A=xfn(A);B=xfn(B);n=xfn(n)}quads.push({m,z,s,P,A,B,n,la,lb,uv:[uv(0,0),uv(1,0),uv(0,1)],c:hex(t),q});return}
+ const k=EMI[m]||m=='glass'?(GK?1.2:40):z=='wind'?1.1:1.6,na=Math.max(1,Math.ceil(la/k)),nb=Math.max(1,Math.ceil(lb/k)),b=batch(z,m,o.s===undefined&&INT!==null?INT:s),st=b.p.length/3,col=hex(t);
  for(let i=0;i<=na;i++)for(let j=0;j<=nb;j++){const a=i/na,d=j/nb;vert(b,[P[0]+A[0]*a+B[0]*d,P[1]+A[1]*a+B[1]*d,P[2]+A[2]*a+B[2]*d],n,uv(a,d),col,q)}
  const cx=A[1]*B[2]-A[2]*B[1],cy=A[2]*B[0]-A[0]*B[2],cz=A[0]*B[1]-A[1]*B[0],f=cx*n[0]+cy*n[1]+cz*n[2]>0;
  for(let i=0;i<na;i++)for(let j=0;j<nb;j++){const e=st+i*(nb+1)+j,l=e+nb+1;f?b.i.push(e,l,l+1,e,l+1,e+1):b.i.push(e,l+1,l,e,e+1,l+1)}}
@@ -67,9 +71,9 @@ function neon(s,x,y,z,ry,w,h,c,o={}){const g=glyphs(s,o.b?'b':'s'),k=Math.min(w*
  for(const st of g.o){let p=st;for(let q=0;q<(k>.06&&!o.b?2:p.length>5&&k>.075?1:0);q++){const t=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];t.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}t.push(p[p.length-1]);p=t}
   tube(o.m||'neon',p.map(q=>{const u=(q[0]-g.w/2)*k,v=(q[1]-cy)*k;return[x+u*co+d*si,y+v,z-u*si+d*co]}),r,NC(c),{n:k>.05?6:4,sg:w<9.7&&par(cur)=='con'?dseg('con',x,y,z):seg2(par(cur),x,z)})}}
 let SF=0xd9a441;/* sign frame colour */
-function sign(s,x,y,z,ry,w,h,c='#ff8a70',bgc='#0a2b30',f=1,o={}){const co=Math.cos(ry),si=Math.sin(ry),e=.06,at=(u,v,d)=>[x+u*co+d*si,y+v,z-u*si+d*co];
+function sign(s,x,y,z,ry,w,h,c='#ff8a70',bgc='#0a2b30',f=1,o={}){const lk0=LK;LK=null;const co=Math.cos(ry),si=Math.sin(ry),e=.06,at=(u,v,d)=>[x+u*co+d*si,y+v,z-u*si+d*co];
  force=[.3,0];geo('solid',boxG(w,h,e),...at(0,0,.0),NC(bgc),{r:[0,ry,0]});force=null;for(const v of[-h/2,h/2])geo('solid',boxG(w+.12,.07,.14),...at(0,v,.03),SF,{r:[0,ry,0]});for(const u of[-w/2,w/2])geo('solid',boxG(.07,h+.07,.14),...at(u,0,.03),SF,{r:[0,ry,0]});
- neon(s,x,y,z,ry,w,h,c,{b:!f,...o});const n=w>7?5:w>3?3:1;for(let i=0;i<n;i++){const p=at((i+.5-n/2)*w/n*.8,0,.42);lamp(p[0],p[1],p[2],NC(c),h*2.6+1.6,o.li||.34,o.fl===undefined?-1:o.fl)}}
+ neon(s,x,y,z,ry,w,h,c,{b:!f,...o});const n=w>7?5:w>3?3:1;for(let i=0;i<n;i++){const p=at((i+.5-n/2)*w/n*.8,0,.42);lamp(p[0],p[1],p[2],NC(c),h*2.6+1.6,o.li||.34,o.fl===undefined?-1:o.fl)}LK=lk0}
 /* plants with real fronds */
 function frond(m,x,y,z,a,L,rise,droop,w,t=0xffffff){const b=batch(par(cur),m,seg2(par(cur),x,z)),st=b.p.length/3,n=6,co=Math.cos(a),si=Math.sin(a);for(let i=0;i<=n;i++){const u=i/n,d=L*u*(1-.12*u*droop),h=y+rise*Math.sin(Math.min(1,u*1.1)*1.7)-droop*L*.62*u*u,W=w*.5,dip=-.18*w;for(let s=-1;s<=1;s++){const p=[x+co*d-si*W*s,h+(s?dip*Math.abs(s):0),z+si*d+co*W*s],up=[-co*(.25-.9*u)*.9-si*s*.35,.8,-si*(.25-.9*u)*.9+co*s*.35],l=Math.hypot(...up);vert(b,p,up.map(v=>v/l),[u,.5+s*.5],hex(t),[.45,0])}}
  for(let i=0;i<n;i++)for(let s=0;s<2;s++){const e=st+i*3+s;b.i.push(e,e+3,e+4,e,e+4,e+1)}}

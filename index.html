@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mall World</title>
-<meta name="claude:search" content="A realistic first-person 3D roller skating and exploration game set in Mall World, the endless shared dream mall. The player skates polished wood floors beside an indoor canal with swan boats, through an endless food court, an abandoned department store with flickering lights, a lantern-lit river, hotel, school, cinema, water park, station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out. Hand-drawn dream map. Also like a liminal space, dreamcore or backrooms game.">
+<meta name="claude:search" content="A realistic first-person 3D roller skating and exploration game set in Mall World, the endless shared dream mall. The player skates polished wood floors beside an indoor canal with swan boats, through an endless food court, an abandoned department store with flickering lights, a lantern-lit river, hotel, school, cinema, water park, station and beach, finds nine lost keepsakes and wakes up. Hand-drawn dream map. Also like a liminal space, dreamcore or backrooms game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Shrikhand&family=Gochi+Hand&display=swap">
 <style>
@@ -20,8 +20,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #hud{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 4px #000c}
 #hud.on{display:block}
 #top{position:absolute;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
-#lucw{width:min(26vw,220px)}#lucw span{font-weight:600;font-size:15px}
-#bar{height:10px;border-radius:5px;background:#0008;overflow:hidden;margin-top:4px}#bar i{display:block;height:100%;width:100%;background:var(--butter)}
 #cnt{white-space:nowrap;font:clamp(21px,6vw,28px)/1 Shrikhand,Georgia,serif;margin-top:2px}
 #hud button{pointer-events:auto;background:var(--ink);color:#0a2b30;padding:0 16px}
 #btns{display:flex;gap:8px}
@@ -55,11 +53,11 @@ h1{font:clamp(64px,17vw,170px)/.86 Shrikhand,Georgia,serif;margin:max(2vh,12px) 
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Mall World game view"></canvas>
-<div class="lid" id="lt"></div><div class="lid" id="lb"></div><div id="warn"></div>
-<div id="hud"><div id="top"><div id="lucw"><span id="lucl">Dream depth</span><div id="bar"><i></i></div></div><div id="cnt">0 of 9</div><div id="btns"><button id="bmap">Map</button><button id="bmenu">Pause</button></div></div>
+<div class="lid" id="lt"></div><div class="lid" id="lb"></div>
+<div id="hud"><div id="top"><div id="cnt">0 of 9</div><div id="btns"><button id="bmap">Map</button><button id="bmenu">Pause</button></div></div>
 <div id="zone"></div><div id="msg"></div><div id="stick"><i></i></div><button id="act"></button><button id="sk" class="on" aria-pressed="true">Skates</button><button id="run">Fast</button><button id="jump">Jump</button></div>
 <div class="scr on" id="title"><h1>Mall<br>World</h1><div><p id="intro">You fell asleep and you're here again. Your skates are already on. Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.</p>
-<div class="row"><button class="go" id="play" disabled>Opening the mall…</button><button class="alt" id="wander" disabled>Just wander</button></div>
+<div class="row"><button class="go" id="play" disabled>Opening the mall…</button><button class="alt" id="wander" style="display:none" disabled>Start over</button></div>
 <p class="keys" id="keys"></p></div></div>
 <div class="scr" id="end"><div><h2 id="eh"></h2><p id="ep"></p><p id="es"></p><div class="row"><button class="go" id="again">Fall asleep again</button></div></div></div>
 <div class="scr" id="map"><div id="paper"><header><h2>What I remember so far</h2><button id="mclose">Close</button></header><canvas id="mc"></canvas><ul id="list"></ul></div></div>

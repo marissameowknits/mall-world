@@ -28,14 +28,14 @@ for m,v0 in zip(d['mesh'],pk['v0']):
     s=m['s']
     if m['z']=='food' and (s if s<1000 else (s-1000)//4)>=2:continue
     n=m['nv'];P=f32(m['p'],n*3).reshape(-1,3);N_=f32(m['n'],n*3).reshape(-1,3);C=f32(m['c'],n*3).reshape(-1,3);q=f32(m['q'],n*2).reshape(-1,2);I=raw[m['i']:m['i']+m['ni']*4].view('<u4').astype(np.int64);U=f32(m['u'],n*2).reshape(-1,2) if m['m'] in TEXD else None;e=Ev[v0:v0+n];lit=m['m'] not in('glow','neon','neonV','neonExit','sky','glass','artem')
-    emit(m['z'],m['m'],s,P,N_,q[:,0],C,q[:,1],I,np.concatenate([enc(e[:,:3]),np.zeros((n,1),np.uint8)],1) if lit else None,np.concatenate([enc(e[:,3:]),np.zeros((n,1),np.uint8)],1) if lit and m['z']=='dept' else None,U)
+    emit(m['z'],m['m'],s,P,N_,q[:,0],C,q[:,1],I,np.concatenate([enc(e[:,:3]),np.zeros((n,1),np.uint8)],1) if lit else None,np.concatenate([enc(e[:,3:]),np.zeros((n,1),np.uint8)],1) if lit and m['z'] in('dept','wind') else None,U)
 H={}
 for i,(pg,x,y,w,h) in pk['info'].items():H[pg]=max(H.get(pg,0),y+h+1)
 H={k:(v+7)//8*8 for k,v in H.items()};imgs={k:np.zeros((v,2048,6),np.float32) for k,v in H.items()}
 import struct
 qt=np.dtype([('P','<f4',3),('A','<f4',3),('B','<f4',3),('n','<f4',3),('w','<i4'),('h','<i4'),('off','<i4'),('z','<i4')])
 sz=os.path.getsize('/tmp/b.bin')
-f=open('/tmp/b.bin','rb');nT,nQ,nV,nL,nP=np.fromfile(f,'<i4',5);f.seek(20+120+int(nT)*(36+12+12+4+4+12)+int(nV)*(12+12+4)+int(nL)*36);qa=np.fromfile(f,qt,nQ)
+f=open('/tmp/b.bin','rb');nT,nQ,nV,nL,nP=np.fromfile(f,'<i4',5);f.seek(20+12*len(d['Z'])+int(nT)*(36+12+12+4+4+12)+int(nV)*(12+12+4)+int(nL)*36);qa=np.fromfile(f,qt,nQ)
 G={}
 for i,(pg,x,y,w,h) in pk['info'].items():
     i=int(i);q=d['quads'][i];a=Et[qa[i]['off']:qa[i]['off']+w*h].reshape(h,w,6);im=imgs[pg];im[y:y+h,x:x+w]=a;im[y-1,x:x+w]=a[0];im[y+h,x:x+w]=a[-1];im[y:y+h,x-1]=a[:,0];im[y:y+h,x+w]=a[:,-1]
