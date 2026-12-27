@@ -12,6 +12,7 @@ logic=logic[:i]+"let is8=null,lean=0,stride=0;function lift8(on){if(on===is8)ret
 logic=r(logic,"shade=0;","shade=0;")
 logic=r(logic,"wob(X(cz)-5*s,t?Y(26):Y(-14),10*s,12*s)","wob(X(cz)-5*s,t?Y(26):Y(-14),10*s,12*s)")
 sk=re.sub(r"const poseMann=.*?\n","const poseMann=()=>{for(const m of mann){m.m.position.set(m.x,m.y,m.z);m.m.rotation.y=m.r;m.m.updateMatrixWorld()}};\n",sk)
+sk=r(sk,'darkT=12+R()*9;creep=1','darkT=12+R()*9')
 i=sk.index(" let a=0;FS.forEach");sk=sk[:i]+" FS.forEach((f,i)=>{FU[i]=f.v;tubesM[i].value=f.v});U.uF.value.set(...FU);const n=mats['neonV|-1|0'];if(n)n.uniforms.uFl.value.setScalar(.12+1.05*FS[0].v)}\n"
 step=r(step,"|0]);\n","|0]);\n") if "|0]);\n" in step else step
 # Vesper's is a real store now: normal gravity, and wheels roll on the waxed aisle but not on carpet
@@ -77,7 +78,7 @@ for d,_,fs in os.walk('site'):
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g3_loop.js').read()+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read()+'})();\n'
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')
