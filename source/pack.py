@@ -29,6 +29,8 @@ for m,v0 in zip(d['mesh'],pk['v0']):
     if m['z']=='food' and (s if s<1000 else (s-1000)//4)>=2:continue
     n=m['nv'];P=f32(m['p'],n*3).reshape(-1,3);N_=f32(m['n'],n*3).reshape(-1,3);C=f32(m['c'],n*3).reshape(-1,3);q=f32(m['q'],n*2).reshape(-1,2);I=raw[m['i']:m['i']+m['ni']*4].view('<u4').astype(np.int64);U=f32(m['u'],n*2).reshape(-1,2) if m['m'] in TEXD else None;e=Ev[v0:v0+n];lit=m['m'] not in('glow','neon','neonV','neonExit','sky','glass','artem')
     emit(m['z'],m['m'],s,P,N_,q[:,0],C,q[:,1],I,np.concatenate([enc(e[:,:3]),np.zeros((n,1),np.uint8)],1) if lit else None,np.concatenate([enc(e[:,3:]),np.zeros((n,1),np.uint8)],1) if lit and m['z'] in('dept','wind') else None,U)
+from trim import trims
+for m,P,N_,U,e,I in trims(d,f32,Ev,pk['v0']):n=len(P);emit('wind',m,37,P,N_,np.full(n,.5,np.float32),np.ones((n,3),np.float32),np.zeros(n,np.float32),I,np.concatenate([enc(e),np.zeros((n,1),np.uint8)],1),np.zeros((n,4),np.uint8),U)
 H={}
 for i,(pg,x,y,w,h) in pk['info'].items():H[pg]=max(H.get(pg,0),y+h+1)
 H={k:(v+7)//8*8 for k,v in H.items()};imgs={k:np.zeros((v,2048,6),np.float32) for k,v in H.items()}
