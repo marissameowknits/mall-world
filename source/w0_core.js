@@ -6,7 +6,7 @@ const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,ca
 const Z={
  con:{b:[-26,-60,26,60],y:0,amb:[.2,.18,.17]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-4.9,60,42,128],y:0,amb:[.17,.18,.25]},
  cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},hotel:{b:[-66,18,-26,54],y:6,amb:[.3,.22,.16]},school:{b:[26,18,66,54],y:0,amb:[.38,.4,.35]},beach:{b:[26,18,66,54],y:6,amb:[.75,.55,.5]},wind:{b:[-135,-110,-4.9,130],y:0,amb:[.05,.045,.045]},
- hollis:{b:[-50.63,102.98,-9.83,136.98],y:0,amb:[.16,.14,.11]},weldon:{b:[-147.1,-16.67,-113.1,24.13],y:0,amb:[.14,.145,.16]}},ZK=Object.keys(Z);
+ hollis:{b:[-50.63,102.98,-9.83,136.98],y:0,amb:[.16,.14,.11]},weldon:{b:[-147.1,-16.67,-113.1,24.13],y:0,amb:[.14,.145,.16]},bright:{b:[-19.45,259.4,21.35,298],y:0,amb:[.16,.145,.12]}},ZK=Object.keys(Z);
 let cur='con';const quads=[],mesh={},solids=[],lamps=[],conv=[],lifts=[],art=[],spots={ladies:[]},par=z=>z.replace(/F$/,'');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
 /* XF: while set, everything is built in a store's own frame and then turned and moved into place. LK dims lamps by place, GK dims glowing surfaces */

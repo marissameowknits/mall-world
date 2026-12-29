@@ -1,20 +1,21 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through three department stores: Vesper's, which is abandoned and has flickering lights, and two that are still open, Hollis & Grant and Weldon's.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall.
 
-Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In all three department stores, the mannequins change pose and place every time you look away, and they never move while you can see them. Each time you turn back, one of them is facing you, caught in the middle of a step in your direction. It is usually a different one, it stops a few meters away, and it goes back to its own department afterward. Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
+Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In all four department stores, the mannequins change pose and place every time you look away, and they never move while you can see them. Each time you turn back, one of them is facing you, caught in the middle of a step in your direction. It is usually a different one, it stops a few meters away, and it goes back to its own department afterward. Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
-The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Every store name and sign in the game is made up.
+The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Café tables, chairs, umbrellas, and a coffee cart fill the floor in front of Brightwell's. Every store name and sign in the game is made up.
 
 ## The department stores
 
-Each one has two floors joined by escalators. The escalators in the two open stores run, one up and one down.
+Each one has two floors joined by escalators. The escalators in the three open stores run, one up and one down.
 
 | Store | Where | What is inside |
 | --- | --- | --- |
 | Vesper's | One end of the main hall | Closing sale signs, empty racks, failing lights, spots where the ceiling came down, and holiday trees that never went back in their boxes. Upstairs, a grand piano and furniture under dust sheets |
+| Brightwell's | The other end of the main hall, facing Vesper's | A holiday shop with trees and nutcrackers, beauty and fragrance counters under a chandelier, shoes, handbags, men's suits, jewelry, and watches downstairs. Women's and evening clothes, fitting rooms, toys, a tea room with a piano, linens, kitchen, gift wrap, and customer service upstairs |
 | Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
 | Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
@@ -62,9 +63,18 @@ The open stores in the main hall have linoleum or carpet floors, tile ceilings, 
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 
-## Credits
+## The picture
 
-The car on the turntable is based on [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was changed for this game: simplified, recolored, and stripped of logos. Everything else in the mall is drawn by the code in `source/`.
+The light in the mall is worked out ahead of time by a path tracer and saved, which is why it looks soft and real without a powerful computer. On top of that, the game adds these while it runs:
+
+- Contact shading, so chairs, tables, and shelves sit firmly on the floor
+- A faint haze around the lamps, a little dustier in Vesper's and the winding hall
+- Highlights and surface grain that follow the nearest lamps
+- Wear and dust that break up flat colors
+- Film-style contrast and color, and a slow adjustment to light and dark, the way eyes do it
+- Smoother edges on a computer
+
+A phone gets a lighter version of the same steps. The lowest quality setting leaves out contact shading, haze, and highlights.
 
 ## Adjust
 

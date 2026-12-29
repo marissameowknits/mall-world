@@ -75,14 +75,19 @@ for k,im in imgs.items():
     if pages[k]==1:Image.fromarray(enc(im[...,3:])).save(f'site/tex/lk{k}.jpg',quality=90,subsampling=0)
 dyn={}
 for k,m in d['dyn'].items():
-    if k=='auto':continue
     n=m['nv'];P=f32(m['p'],n*3).reshape(-1,3);N_=f32(m['n'],n*3).reshape(-1,3);C=f32(m['c'],n*3).reshape(-1,3);q=f32(m['q'],n*2).reshape(-1,2);I=raw[m['i']:m['i']+m['ni']*4].view('<u4').astype(np.int64);emit('dyn',k,0,P,N_,q[:,0],C,q[:,1],I)
-# the car on the turntable
-car=json.load(open('out/car.json'))
-for k,m in car.items():
-    a=lambda q,n:np.array(m[q],np.float32).reshape(-1,n);q=a('q',2);vo=[];I=np.array(m['i'],np.int64);_,first=np.unique(I,return_index=True);vo=I[np.sort(first)];back=np.zeros(len(q),np.int64);back[vo]=np.arange(len(vo));emit('dyn',k,0,a('p',3)[vo],a('n',3)[vo],q[vo,0],a('c',3)[vo],q[vo,1],back[I],raw_=1)
+# the lamps, for haze and highlights: neighbours of the same kind are joined into one
+LG={}
+for l in d['lamps']:
+    w=max(l[3:6]);
+    if w<.02:continue
+    LG.setdefault((l[8],l[7],round(l[0]/1.6),round(l[1]/1.2),round(l[2]/1.6)),[]).append(l)
+LM=[]
+for (z,fl,*_),g in LG.items():
+    g=np.array(g,np.float64);w=g[:,3:6].max(1);LM.append([*(np.average(g[:,:3],axis=0,weights=w)),*g[:,3:6].sum(0),g[:,6].max(),fl,z])
+LM=np.array(LM,'<f4');print('lamps',len(d['lamps']),'->',len(LM));lmo=put(LM)
 S=np.array(d['solids'],'<f4');po=put(np.concatenate([enc(Ep)],1));so=put(S)
-json.dump(dict(mesh=out,grids=pk['grids'],probes=po,np=npb,solids=so,ns=len(S),conv=d['conv'],lifts=d['lifts'],spots=d['spots'],lm={str(k):[2048,v] for k,v in H.items()},EM=EM,size=len(buf)),open('site/data/mall.json','w'),separators=(',',':'))
+json.dump(dict(mesh=out,grids=pk['grids'],probes=po,np=npb,lamps=lmo,nl=len(LM),solids=so,ns=len(S),conv=d['conv'],lifts=d['lifts'],spots=d['spots'],lm={str(k):[2048,v] for k,v in H.items()},EM=EM,size=len(buf)),open('site/data/mall.json','w'),separators=(',',':'))
 co=zlib.compressobj(9,zlib.DEFLATED,31);z=co.compress(bytes(buf))+co.flush();open('site/data/mall.bin','wb').write(z);print('meshes',len(out),'raw MB',len(buf)/1e6,'packed MB',len(z)/1e6,'verts',sum(m['nv'] for m in out),'tris',sum(m['ni'] for m in out)//3)
 for q in('art','prod'):
     im=Image.open(f'out/{q}.png').convert('RGB');print(im.size);im.save(f'site/tex/{q}.jpg',quality=86,subsampling=0)

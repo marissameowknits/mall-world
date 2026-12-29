@@ -40,7 +40,7 @@ h1{font:clamp(64px,17vw,170px)/.86 Shrikhand,Georgia,serif;margin:max(2vh,12px) 
 #title p{max-width:54ch;margin:0 0 14px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .go{background:var(--coral);color:#2a0a05}.alt{background:var(--ink);color:#0a2b30}
-.cr{font-size:12px;opacity:.6;margin:8px 0 0!important}.keys{font-size:15px;margin-top:14px!important;opacity:.9}
+.keys{font-size:15px;margin-top:14px!important;opacity:.9}
 #end{align-items:center;justify-content:center;background:#04181be8;text-align:center}
 #end h2{font:clamp(38px,9vw,72px)/1.05 Shrikhand,Georgia,serif;margin:0 0 12px}
 #end .row{justify-content:center;margin-top:20px}#end p{max-width:46ch;margin:0 auto 8px}
@@ -51,14 +51,28 @@ h1{font:clamp(64px,17vw,170px)/.86 Shrikhand,Georgia,serif;margin:max(2vh,12px) 
 #mc{width:100%;display:block}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 20px;margin:8px 0 0;padding:0;list-style:none}
 #list .got{text-decoration:line-through;opacity:.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+:root{--ink:#f7ebd8;--deep:#08090a;--lamp:#ffc27a}
+html,body{background:#08090a}
+#title{justify-content:flex-end;padding-bottom:max(28px,env(safe-area-inset-bottom));background:linear-gradient(to top,#070809f0 0,#070809c4 30%,#07080938 62%,#07080900 80%),radial-gradient(120% 90% at 50% 40%,#07080900 55%,#070809a8 100%)}
+#title>*{position:relative}
+h1{font-size:clamp(60px,12.5vw,150px);line-height:.9;margin:0 0 .16em;color:#fff3df;text-shadow:0 0 1px #fff8,0 0 28px #ffb26e66,0 4px 40px #000c}
+@media(min-width:760px){h1 br{display:none}}
+#title p{max-width:50ch;color:#f7ebd8e6;text-shadow:0 1px 10px #000}
+#hud button,.alt{background:#0b0c0dc7;color:var(--ink);box-shadow:inset 0 0 0 1px #f7ebd833,0 6px 22px #0006;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+#hud button:hover,.alt:hover{box-shadow:inset 0 0 0 1px #f7ebd880,0 6px 22px #0006}
+.go{background:var(--lamp);color:#1c1005;box-shadow:0 0 34px #ffb26e40}.go:hover{background:#ffd29a}
+#hud #run.on{background:var(--lamp)!important;color:#1c1005}
+#stick{border-color:#f7ebd859;background:#0b0c0d59}#stick i{background:#f7ebd8d9}
+.lid{background:#050606}#map{background:#050606d9}
 </style></head><body>
 <canvas id="c" aria-label="Mall World game view"></canvas>
 <div class="lid" id="lt"></div><div class="lid" id="lb"></div>
 <div id="hud"><div id="top"><div></div><div id="btns"><button id="bmap">Map</button><button id="bmenu">Pause</button></div></div>
 <div id="stick"><i></i></div><button id="act"></button><button id="run">Fast</button><button id="jump">Jump</button></div>
-<div class="scr on" id="title"><h1>Mall<br>World</h1><div><p id="intro">You fell asleep and you're here again. Your skates are already on. The mall goes around in a circle, and there is no way out.</p>
+<div class="scr on" id="title"><h1>Mall <br>World</h1><div><p id="intro">You fell asleep and you're here again. Your skates are already on. The mall goes around in a circle, and there is no way out.</p>
 <div class="row"><button class="go" id="play" disabled>Opening the mall…</button><button class="alt" id="wander" style="display:none" disabled>Start over</button></div>
-<p class="keys" id="keys"></p><p class="cr">Car model by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, simplified.</p></div></div>
+<p class="keys" id="keys"></p></div></div>
 <div class="scr" id="map"><div id="paper"><header><h2>The mall so far</h2><button id="mclose">Close</button></header><canvas id="mc"></canvas></div></div>
 <div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>

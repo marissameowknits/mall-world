@@ -139,7 +139,7 @@ function hollis(){cur='hollis';XF=aframe('hollis');const c=ALOOK.hollis,w=c.well
  anchSpots('hollis',[[23.4,-4,0,1],[22,4.6,0,3],[24,-11.6,0,0],[22.6,11.4,0,2],[33.2,-11.4,0,1],[39.6,-12.4,0,3],[33,11.5,0,4],[42,11.6,0,5],[47,12,0,4],[39.9,4.2,0,1],[44.2,-5.2,0,0],[44.6,5,0,3],[30.6,-10.9,0,2],[50.4,-10.8,0,1],[50.4,10.7,0,5],
   [23,-11.2,6,1],[28.4,-11.2,6,3],[33.4,-11.3,6,2],[39.8,-11.4,6,1],[37.8,-10.8,6,3],[44.6,-10.9,6,0],[42.2,-12.4,6,1],[45.4,-6,6,0],[40,4,6,3],[31.2,12,6,2],[39.8,12.6,6,5],[23.4,2.4,6,1]])}
 /* where the mannequins start, where they may not stand, and the way in, all in mall coordinates */
-function anchSpots(k,L){XF=aframe(k);const w=ALOOK[k].well,bx=(a,b,c,d)=>{const p=xfp([a,0,b]),q=xfp([c,0,d]);return[Math.min(p[0],q[0]),Math.min(p[2],q[2]),Math.max(p[0],q[0]),Math.max(p[2],q[2])].map(v=>+v.toFixed(2))},pt=(a,b)=>{const p=xfp([a,0,b]);return[+p[0].toFixed(2),+p[2].toFixed(2)]};const ex=k=='hollis'?[w[0]-2.4,w[1]-.4,w[2]+2.2,w[3]+.4]:[w[0]-.4,w[1]-2.2,w[2]+.4,w[3]+2.2];
+function anchSpots(k,L){XF=aframe(k);const w=ALOOK[k].well,bx=(a,b,c,d)=>{const p=xfp([a,0,b]),q=xfp([c,0,d]);return[Math.min(p[0],q[0]),Math.min(p[2],q[2]),Math.max(p[0],q[0]),Math.max(p[2],q[2])].map(v=>+v.toFixed(2))},pt=(a,b)=>{const p=xfp([a,0,b]);return[+p[0].toFixed(2),+p[2].toFixed(2)]};const ex=k!='weldon'?[w[0]-2.4,w[1]-.4,w[2]+2.2,w[3]+.4]:[w[0]-.4,w[1]-2.2,w[2]+.4,w[3]+2.2];
  (spots.anch=spots.anch||{})[k]={box:bx(AD0,-AW,AD1,AW),well:bx(...ex),way:bx(AD0-1,-2.6,21,2.6),door:[pt(20.6,-3.6),pt(21.4,-1.2),pt(21.4,1.2),pt(20.6,3.6)],gate:bx(13.6,-5.5,18.2,5.5)};
  spots.mann2=(spots.mann2||[]).concat(L.map(([x,z,y,b])=>{const p=pt(x,z);return[p[0],y,p[1],b,+(R()*6.283).toFixed(2),k]}));XF=null}
 

@@ -77,6 +77,11 @@ for d,_,fs in os.walk('site'):
         p=os.path.join(d,f)[5:]
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
 step=r(step,"k=='dept'||k=='water'||","k=='dept'||k=='water'||AK.includes(k)||");logic=r(logic,"(S.y>4&&zoneNow!='dept'&&","(S.y>4&&!AK.includes(zoneNow)&&zoneNow!='dept'&&");logic=r(logic,"if(k!='con'&&k!='dept'&&k!='river')","if(k!='con'&&k!='dept'&&k!='river'&&!AK.includes(k))")
+# Brightwell's on the map: drawn at its own front door, with the river moved over a little to make room
+logic=r(logic,"for(const k of AK)if(S.seen.includes(k)){const b=Z[k].b;","for(const k of AK)if(k!='bright'&&S.seen.includes(k)){const b=Z[k].b;")
+logic=r(logic,"const mx=Math.max(-146,Math.min(66,S.x)),mz=Math.max(-102,Math.min(136,S.z));","const B_=zoneNow=='bright',mx=B_?2.7+(S.x-.95)*.38:zoneNow=='river'?13.4+(S.x+4.9)*.52:Math.max(-146,Math.min(66,S.x)),mz=B_?60+(S.z-260)*1.08:Math.max(-102,Math.min(136,S.z));")
+logic=r(logic,"g.lineTo(X(38),Y(11));g.lineTo(X(98),Y(11));g.stroke()","g.lineTo(X(38),Y(11));g.lineTo(X(56),Y(11));g.lineTo(X(56),Y(18));g.lineTo(X(98),Y(18));g.stroke()")
+logic=r(logic,"const ws=lab.length*6>w?lab.split(' '):[lab];","const ws=lab.length*6>w?lab.split(' '):[lab];{const m=Math.max(...ws.map(t=>g.measureText(t).width));if(m>w-6)g.font=((W<500?14:18)*(w-6)/m).toFixed(1)+'px \"Gochi Hand\",cursive'}")
 lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
@@ -89,10 +94,26 @@ i=h.index('<div id="lucw">');j=h.index('<div id="btns">',i);h=h[:i]+'<div></div>
 h=re.sub(r'#lucw\{[^}]*\}#lucw span\{[^}]*\}\n?','',h);h=re.sub(r'#bar\{[^}]*\}#bar i\{[^}]*\}\n?','',h).replace('<div id="warn"></div>','').replace('<div id="zone"></div><div id="msg"></div>','')
 i=h.index('<div class="scr" id="end">');j=h.index('<div class="scr" id="map">',i);h=h[:i]+h[j:];h=h.replace('<ul id="list"></ul>','').replace('What I remember so far','The mall so far')
 h=h.replace("Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.","The mall goes around in a circle, and there is no way out.")
-h=h.replace('id="wander" disabled>Just wander','id="wander" style="display:none" disabled>Start over')
+h=h.replace('<h1>Mall<br>World','<h1>Mall <br>World');h=h.replace('id="wander" disabled>Just wander','id="wander" style="display:none" disabled>Start over')
 h=h.replace('<button id="sk" class="on" aria-pressed="true">Skates</button>','').replace(',.touch #sk','');h=re.sub(r'#sk\{[^}]*\}','',h);h=re.sub(r'#sk\.on,','',h);assert '"sk"' not in h and '#sk' not in h
 h+='''<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="people.js"></script><script src="shaders.js"></script><script src="game.js"></script></body></html>
 '''
-h=h.replace('<p class="keys" id="keys"></p>','<p class="keys" id="keys"></p><p class="cr">Car model by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, simplified.</p>').replace('.keys{','.cr{font-size:12px;opacity:.6;margin:8px 0 0!important}.keys{');assert 'class="cr"' in h
+h=h
+# the look of the title screen and the buttons
+i=h.index('</style>');h=h[:i]+'''
+:root{--ink:#f7ebd8;--deep:#08090a;--lamp:#ffc27a}
+html,body{background:#08090a}
+#title{justify-content:flex-end;padding-bottom:max(28px,env(safe-area-inset-bottom));background:linear-gradient(to top,#070809f0 0,#070809c4 30%,#07080938 62%,#07080900 80%),radial-gradient(120% 90% at 50% 40%,#07080900 55%,#070809a8 100%)}
+#title>*{position:relative}
+h1{font-size:clamp(60px,12.5vw,150px);line-height:.9;margin:0 0 .16em;color:#fff3df;text-shadow:0 0 1px #fff8,0 0 28px #ffb26e66,0 4px 40px #000c}
+@media(min-width:760px){h1 br{display:none}}
+#title p{max-width:50ch;color:#f7ebd8e6;text-shadow:0 1px 10px #000}
+#hud button,.alt{background:#0b0c0dc7;color:var(--ink);box-shadow:inset 0 0 0 1px #f7ebd833,0 6px 22px #0006;-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+#hud button:hover,.alt:hover{box-shadow:inset 0 0 0 1px #f7ebd880,0 6px 22px #0006}
+.go{background:var(--lamp);color:#1c1005;box-shadow:0 0 34px #ffb26e40}.go:hover{background:#ffd29a}
+#hud #run.on{background:var(--lamp)!important;color:#1c1005}
+#stick{border-color:#f7ebd859;background:#0b0c0d59}#stick i{background:#f7ebd8d9}
+.lid{background:#050606}#map{background:#050606d9}
+'''+h[i:]
 open('site/index.html','w').write(h);print(len(js),len(h))

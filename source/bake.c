@@ -32,7 +32,7 @@ static int hit(V o,V d,F tmax,int any,int pass,uint32_t*rs,F*to,F*uo,F*vo){F ix=
   SL(l,tl)SL(r,tr)if(tl>tr){F x=tl;tl=tr;tr=x;int y=l;l=r;r=y;}if(tl>1e29f){if(!sp)break;c=st[--sp];continue;}if(tr<1e29f)st[sp++]=r;c=l;}
  *to=t;return best;}
 static void basis(V n,V*a,V*b){F s=n.z>=0?1:-1,k=-1/(s+n.z),m=n.x*n.y*k;*a=v(1+s*n.x*n.x*k,s*m,-s*n.x);*b=v(m,s+n.y*n.y*k,-n.y);}
-enum{CON,DEPT,FOOD,RIVER,CINE,WATER,HOTEL,SCHOOL,BEACH,WIND,HOLLIS,WELDON};F amb[12][3];
+enum{CON,DEPT,FOOD,RIVER,CINE,WATER,HOTEL,SCHOOL,BEACH,WIND,HOLLIS,WELDON,BRIGHT};F amb[13][3];
 static void direct(V P,V n,int z,int two,uint32_t*s,F*E,int J){
  for(int i=0;i<NL;i++){F*l=lampv+i*9;V L=v(l[0]-P.x,l[1]-P.y,l[2]-P.z);F R=l[6]*1.2f,d2=dot(L,L);if(d2>R*R)continue;int c=(int)l[7];if(c>=0&&z!=DEPT&&z!=WIND)continue;F d=sqrtf(d2)+1e-4f,nl=dot(L,n)/d;if(two)nl=fabsf(nl)*.6f+.25f;if(nl<-.12f)continue;F x=d/R,w=(1-x*x)*(1-x*x)/(1+9*x*x)*1.75f,sum=0,rad=fminf(.32f,l[6]*.03f);if(w<.004f)continue;
   for(int j=0;j<J;j++){V o=v(l[0]+(rf(s)*2-1)*rad,l[1]+(rf(s)*2-1)*rad,l[2]+(rf(s)*2-1)*rad),D=sub(o,P);F dd=sqrtf(dot(D,D))+1e-4f;D=mul(D,1/dd);F q=two?nl:dot(D,n);if(q<=0)continue;F a,b,t;if(hit(P,D,fmaxf(.02f,dd-.3f-rad*.5f),1,1|8,s,&t,&a,&b)<0)sum+=q;}
@@ -60,7 +60,7 @@ static void blur(F*E,int R,F sg){F*tmp=malloc(6*4L*4000*1200);(void)tmp;for(int 
   for(long i=0;i<n*6;i++)if(o[i]<0)o[i]=0;memcpy(E+k->off*6,o,n*24);free(o);}free(tmp);}
 static uint32_t*vis;static F*pv;static int npv;static void*pvs(void*u){uint32_t s=77777u*(uint32_t)((size_t)u+3);for(;;){long c=__sync_fetch_and_add(&nextc,1);if(c>=npv)break;V o=v(pv[c*3],pv[c*3+1],pv[c*3+2]);s^=(uint32_t)c*2654435761u;for(int i=0;i<700;i++){F z=rf(&s)*2-1,p=rf(&s)*6.28318f,r=sqrtf(1-z*z);V d=v(r*cosf(p),z,r*sinf(p));F t,a,b;int id=hit(o,d,150,0,1,&s,&t,&a,&b);if(id>=0)vis[id]=1;}}return 0;}
 static void*rd(FILE*f,size_t n){void*p=malloc(n+16);if(fread(p,1,n,f)!=n){fprintf(stderr,"short\n");exit(1);}return p;}
-int main(int ac,char**av){FILE*f=fopen(av[2],"rb");int h[5];fread(h,4,5,f);NT=h[0];NQ=h[1];NV=h[2];NL=h[3];NP=h[4];fread(amb,4,36,f);F*tp=rd(f,NT*36L);alb=rd(f,NT*12L);emi=rd(f,NT*12L);tf=rd(f,NT*4L);tk=rd(f,NT*4L);ti=rd(f,NT*12L);vp=rd(f,NV*12L);vn=rd(f,NV*12L);vz=rd(f,NV*4L);lampv=rd(f,NL*36L);q=rd(f,NQ*sizeof(Q));F*pr=rd(f,NP*16L);fclose(f);
+int main(int ac,char**av){FILE*f=fopen(av[2],"rb");int h[5];fread(h,4,5,f);NT=h[0];NQ=h[1];NV=h[2];NL=h[3];NP=h[4];fread(amb,4,39,f);F*tp=rd(f,NT*36L);alb=rd(f,NT*12L);emi=rd(f,NT*12L);tf=rd(f,NT*4L);tk=rd(f,NT*4L);ti=rd(f,NT*12L);vp=rd(f,NV*12L);vn=rd(f,NV*12L);vz=rd(f,NV*4L);lampv=rd(f,NL*36L);q=rd(f,NQ*sizeof(Q));F*pr=rd(f,NP*16L);fclose(f);
  tb=malloc(NT*sizeof(TB));ord=malloc(NT*4L);for(int i=0;i<NT;i++){ord[i]=i;for(int k=0;k<3;k++){F a=tp[i*9+k],b=tp[i*9+3+k],c=tp[i*9+6+k];tb[i].lo[k]=fminf(a,fminf(b,c));tb[i].hi[k]=fmaxf(a,fmaxf(b,c));tb[i].c[k]=(tb[i].lo[k]+tb[i].hi[k])/2;}}
  N=malloc(sizeof(Node)*(2L*NT+4));build(0,NT);T=malloc(NT*sizeof(Tri));for(int i=0;i<NT;i++){F*p=tp+ord[i]*9L;T[i].p=v(p[0],p[1],p[2]);T[i].e1=v(p[3]-p[0],p[4]-p[1],p[5]-p[2]);T[i].e2=v(p[6]-p[0],p[7]-p[1],p[8]-p[2]);T[i].id=ord[i];}free(tb);
  if(av[1][0]=='p'){pv=(F*)0;FILE*g=fopen(av[4],"rb");fread(&npv,4,1,g);pv=rd(g,npv*12L);fclose(g);vis=calloc(NT,4);nextc=0;pthread_t t[2];for(long i=0;i<2;i++)pthread_create(&t[i],0,pvs,(void*)i);for(int i=0;i<2;i++)pthread_join(t[i],0);g=fopen(av[3],"wb");fwrite(vis,4,NT,g);fclose(g);return 0;}
