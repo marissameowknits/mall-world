@@ -80,7 +80,7 @@ step=r(step,"k=='dept'||k=='water'||","k=='dept'||k=='water'||AK.includes(k)||")
 lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k')+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k')+'})();\n'
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')

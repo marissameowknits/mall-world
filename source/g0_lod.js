@@ -1,0 +1,7 @@
+/* ---------- fewer triangles for things far away ---------- */
+/* points that fall in the same small cell and face the same way are joined; long thin parts such as railings are left alone */
+const lodH={cap:0,k:null,v:null};
+function lodIndex(P,st,sc,I,ni,n,s,NR,ns){const q=[sc[0]/65535/s,sc[1]/65535/s,sc[2]/65535/s],nx=Math.ceil(sc[0]/s)+2,ny=Math.ceil(sc[1]/s)+2;let cap=1024;while(cap<n*2)cap<<=1;if(lodH.cap<cap){lodH.cap=cap;lodH.k=new Float64Array(cap);lodH.v=new Int32Array(cap)}const hk=lodH.k,hv=lodH.v;hv.fill(-1,0,cap);const mk=cap-1,pin=new Uint8Array(n),re=new (n>65535?Uint32Array:Uint16Array)(n),L=36*s*s,a=sc[0]/65535,b=sc[1]/65535,c=sc[2]/65535;
+ for(let t=0;t<ni;t+=3){const i=I[t],j=I[t+1],k=I[t+2];for(const[u,v]of[[i,j],[j,k],[k,i]]){const x=(P[u*st]-P[v*st])*a,y=(P[u*st+1]-P[v*st+1])*b,z=(P[u*st+2]-P[v*st+2])*c;if(x*x+y*y+z*z>L){pin[i]=pin[j]=pin[k]=1;break}}}
+ for(let i=0;i<n;i++){if(pin[i]){re[i]=i;continue}const o=i*st,x=NR[i*ns],y=NR[i*ns+1],z=NR[i*ns+2],ax=Math.abs(x),ay=Math.abs(y),az=Math.abs(z),d=ax>ay&&ax>az?(x>0?0:1):ay>az?(y>0?2:3):(z>0?4:5),key=((P[o]*q[0]|0)+(P[o+1]*q[1]|0)*nx+(P[o+2]*q[2]|0)*nx*ny)*6+d;let h=(Math.imul(key|0,0x9e3779b1)^Math.imul(key/4294967296|0,0x85ebca6b))>>>7&mk;while(hv[h]>=0&&hk[h]!=key)h=h+1&mk;if(hv[h]<0){hv[h]=i;hk[h]=key}re[i]=hv[h]}
+ const o=new (I.constructor)(ni);let m=0;for(let t=0;t<ni;t+=3){const i=re[I[t]],j=re[I[t+1]],k=re[I[t+2]];if(i!=j&&j!=k&&k!=i){o[m++]=i;o[m++]=j;o[m++]=k}}return o.subarray(0,m)}

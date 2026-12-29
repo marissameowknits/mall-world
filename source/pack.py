@@ -12,11 +12,28 @@ def put(a):
 def delta(a):# per column, 16 bit, split into low and high bytes
     a=a.astype(np.int64);e=np.diff(a,axis=0,prepend=0)&65535;e=np.where(e>32767,(65535-e)*2+1,e*2).astype(np.uint16);return np.concatenate([(e&255).astype(np.uint8).T.ravel(),(e>>8).astype(np.uint8).T.ravel()])
 def dbyte(a):return (np.diff(a.astype(np.int16),axis=0,prepend=0)&255).astype(np.uint8).T.ravel()
+# put the big parts of a mesh first and its small parts last, so that far away the small ones can be left out
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+CUT=(.12,.25,.5)
+def order(P,I):
+    n=len(P);I=I.reshape(-1,3);q=np.round(P*2000).astype(np.int64);q-=q.min(0);k=q[:,0]+q[:,1]*2000003+q[:,2]*2000003*400009;_,w=np.unique(k,return_inverse=True);W=w[I];N=int(w.max())+1
+    c,l=connected_components(coo_matrix((np.ones(len(W)*2,np.int8),(np.r_[W[:,0],W[:,1]],np.r_[W[:,1],W[:,2]])),shape=(N,N)),directed=False);lv=l[w]
+    lo=np.full((c,3),1e9);hi=np.full((c,3),-1e9);np.minimum.at(lo,lv,P);np.maximum.at(hi,lv,P);e=np.sort(hi-lo,axis=1);D=np.sqrt(np.linalg.norm(e,axis=1)*np.maximum(e[:,1],.004));D=np.maximum(D,np.linalg.norm(e,axis=1)*.3)
+    b=np.digitize(D,CUT)[lv[I[:,0]]];o=np.argsort(-b,kind='stable');I=I[o];cnt=[int((b>=j).sum())*3 for j in(1,2,3)]
+    f=I.ravel();_,first=np.unique(f,return_index=True);vo=f[np.sort(first)];back=np.full(n,-1,np.int64);back[vo]=np.arange(len(vo));return vo,back[f],cnt
 TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood ptile cpt vct oldvct slat loop art prod artem frond willow ivy fern'.split())
 out=[];pages=[p for p in pk['pages']];PH={}
 def emit(z,m,s,P,Nn,Rg,C,Mt,I,L=None,K=None,U=None,LU=None,pg=-1):
+    cut=None
+    if m in('solid','cloth','glow','folk') and I.size>=1500:
+        vo,I,cut=order(P,I.ravel().astype(np.int64));P,Nn,Rg,C,Mt=P[vo],Nn[vo],Rg[vo],C[vo],Mt[vo]
+        if L is not None:L=L[vo]
+        if K is not None:K=K[vo]
+        if U is not None:U=U[vo]
     C=np.where(Mt[:,None]>.75,C*.5+.5*np.array([.93,.84,.7],np.float32),C)
     lo=P.min(0);hi=P.max(0);sc=np.maximum(hi-lo,1e-4);p=np.round((P-lo)/sc*65535).astype(np.uint16);e=dict(z=z,m=m,s=int(s),nv=len(P),ni=int(I.size),lo=[round(float(v),4) for v in lo],sc=[round(float(v),5) for v in sc],pg=pg)
+    if cut and cut[0]<I.size:e['ct']=cut
     e['p']=put(delta(p));e['n']=put(dbyte(np.concatenate([np.round(np.clip(Nn,-1,1)*127).astype(np.int8).view(np.uint8),np.round(np.clip(Rg,0,1)*127).astype(np.uint8)[:,None]],1)));e['c']=put(dbyte(np.concatenate([np.round(C*255).astype(np.uint8),np.round(Mt*255).astype(np.uint8)[:,None]],1)))
     if L is not None:e['l']=put(dbyte(L))
     if K is not None:e['k']=put(dbyte(K))

@@ -6,7 +6,7 @@ The mall is one big circle. The main hall connects at both ends to a winding hal
 
 Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In all three department stores, the mannequins change pose and place every time you look away, and they never move while you can see them. Each time you turn back, one of them is facing you, caught in the middle of a step in your direction. It is usually a different one, it stops a few meters away, and it goes back to its own department afterward. Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
-The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. Every store name and sign in the game is made up.
+The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses, a car on a turntable). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Every store name and sign in the game is made up.
 
 ## The department stores
 
@@ -14,7 +14,7 @@ Each one has two floors joined by escalators. The escalators in the two open sto
 
 | Store | Where | What is inside |
 | --- | --- | --- |
-| Vesper's | One end of the main hall | Closing sale signs, empty racks, failing lights |
+| Vesper's | One end of the main hall | Closing sale signs, empty racks, failing lights, spots where the ceiling came down, and holiday trees that never went back in their boxes. Upstairs, a grand piano and furniture under dust sheets |
 | Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
 | Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
@@ -61,7 +61,7 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 
 The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, toy store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
 
-Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off.
+Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 
 ## Adjust
 
@@ -72,7 +72,7 @@ Two settings are easy to change by hand in `game.js`:
 
 ## Rebuild
 
-This step is only needed to change the mall itself. It takes Python 3 with numpy, Pillow, OpenCV and Playwright, plus gcc and Node.
+This step is only needed to change the mall itself. It takes Python 3 with NumPy, SciPy, Pillow, OpenCV and Playwright, plus gcc and Node.
 
 ```
 cd source
@@ -80,4 +80,4 @@ npm install
 bash build.sh
 ```
 
-`build.sh` draws the textures, builds the mall, traces the light (about ten minutes on two cores), and writes the finished site to `source/site/`.
+`build.sh` draws the textures, builds the mall, traces the light (about fifteen minutes on two cores), and writes the finished site to `source/site/`.
