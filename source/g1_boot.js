@@ -40,7 +40,7 @@ function material(m,pg,circ){const k=m+'|'+pg+'|'+circ;if(mats[k])return mats[k]
   if(MT[m]){const p=MT[m];d.TEXD=d.NRM=d.UVS=1;const t=m=='pool'?'tile':m;u.tMap={value:TXR[t]};u.tNrm={value:TXR[t+'_n']};u.uMat={value:V3(p[0],p[1],p[2])};if(p[3])d.PLANAR=1;if(p[4]){d[p[4]]=1;u.tWater={value:TXR.water};u.tNoise={value:TXR.noise}}}
   else if(m=='art'||m=='prod'){d.TEXD=d.UVS=1;u.tMap={value:TXR[m]}}
   else if(/frond|willow|ivy|fern/.test(m)){d.TEXD=d.UVS=d.CARD=1;u.tMap={value:TXR[m]};o.side=T.DoubleSide}
-  else if(m=='folk')d.NEAR=1;else{o.side=T.DoubleSide;d.PLANAR=1}
+  else if(m=='folk')d.NEAR=1;else if(m=='cloth'){d.CLOTH=1;o.side=T.DoubleSide;d.PLANAR=1}else{o.side=T.DoubleSide;d.PLANAR=1}
   if(d.UVS){u.uUl={value:new T.Vector2()};u.uUs={value:new T.Vector2(1,1)}}}
  const x=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:u,defines:d,...o});x.name=k;return mats[k]=x}
 /* ---------- unpacking ---------- */

@@ -22,5 +22,5 @@ with sync_playwright() as p:
     if pre=='x':pg.evaluate(open('x.js').read())
     for v in views:
         n,x,y,z,yaw,pit=v[:6]
-        pg.evaluate(f"()=>{{Object.assign(__mw.S,{{x:{x},y:{y},z:{z},yaw:{yaw},pitch:{pit},hx:0,hz:0,vy:0}});{v[6] if len(v)>6 else ''};__mw.K.zz=1;go({v[7] if len(v)>7 else 3})}}")
+        pg.evaluate(f"()=>{{Object.assign(__mw.S,{{x:{x},y:{y},z:{z},yaw:{yaw},pitch:{pit},hx:0,hz:0,vy:0}});{v[6] if len(v)>6 else ''};__mw.K.zz=1;go({v[7] if len(v)>7 else 8})}}")
         pg.screenshot(path=f's_{n}.png');print(n,pg.evaluate("[__mw.zone,__mw.S.y.toFixed(2),__mw.ren.info.render.calls,__mw.ren.info.render.triangles]"),flush=True)

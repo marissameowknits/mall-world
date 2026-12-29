@@ -15,8 +15,8 @@ Each one has two floors joined by escalators. The escalators in the two open sto
 | Store | Where | What is inside |
 | --- | --- | --- |
 | Vesper's | One end of the main hall | Closing sale signs, empty racks, failing lights |
-| Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, china, lamps, frames, and customer service upstairs |
-| Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, furniture, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
+| Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
+| Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
 ## Play
 
@@ -59,7 +59,9 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 | `tex/` | Surface textures, light maps, signs, and product packaging |
 | `source/` | The scripts that build everything above |
 
-The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds 41 more storefronts and the two open department stores, some open, most gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
+The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, toy store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
+
+Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off.
 
 ## Adjust
 

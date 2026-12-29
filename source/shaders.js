@@ -60,6 +60,16 @@ vec4 tx=texture2D(tMap,vU);if(tx.a<.42)discard;al*=lin(tx.rgb);if(dot(N,V)<-.2)N
 al*=lin(texture2D(tMap,vU).rgb);
 #endif
 #endif
+float cl=0.;
+#ifdef CLOTH
+cl=1.;
+#endif
+#ifdef PID
+cl=(vId>.5&&vId<2.5)||(vId>4.5&&vId<5.5)?1.:0.;
+#endif
+#if defined(CLOTH)||defined(PID)
+if(cl>.5&&D<5.){vec3 aw=abs(normalize(vN));vec2 q=aw.y>.75?vW.xz:aw.x>aw.z?vW.zy:vW.xy;float wv=sin(q.x*640.+sin(q.y*640.)*.6)*sin(q.y*640.);al*=1.+.13*wv*(1.-smoothstep(1.2,4.5,D));}
+#endif
 float f0=.04;if(me>.5)ro=mix(ro,.62,smoothstep(3.,20.,D));
 #ifdef NRM
 vec3 nt=texture2D(tNrm,vU).xyz;ro=nt.z*uMat.y;f0=uMat.z;
@@ -92,7 +102,7 @@ vec3 en=textureLod(tEnv,Rr,ro*6.5).rgb;float av=max(dot(textureLod(tEnv,Rr,7.).r
 #ifdef PLANAR
 float pk=uRefl*(1.-smoothstep(.05,.4,abs(vW.y-uH)))*smoothstep(.7,.95,normalize(vN).y);if(pk>.01){vec2 s=gl_FragCoord.xy/uRes+vec2(N.x,N.z)*mix(.045,.012,ro);vec3 pr=textureLod(tRefl,s,ro*ro*14.+.6*ro+min(D*.02,.5)*ro).rgb;sp=mix(sp,pr,pk);}
 #endif
-c=c*(1.-F*(1.-me))+sp*F*(1.-.55*ro*(1.-me));}
+c=c*(1.-F*(1.-me))+sp*F*(1.-.55*ro*(1.-me));if(cl>.5)c+=al*E*pow(1.-nv,2.5)*.32;}
 else c+=al*me*E*.7;
 gl_FragColor=vec4(min(fogged(c,D),vec3(24.)),1.);}`;
 /* emissive things */
@@ -117,6 +127,7 @@ float al=clamp(uClear+F*1.2,0.,1.);vec3 c=(uDeep*(1.-F)*uClear+r*F*1.15)/max(al,
 SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform vec3 uTop,uSide,uBot;
 #include <common>
 #include <skinning_pars_vertex>
+uniform float uMir;
 #ifdef PID
 attribute float pid;uniform vec3 uPal[8];uniform float uHide;varying float vRY;
 #else
@@ -135,7 +146,7 @@ mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
 M=M*instanceMatrix;
 #endif
-vec4 w=M*vec4(transformed,1.);vW=w.xyz;vN=normalize(mat3(M)*objectNormal);vec3 n=vN;float mir=sign(determinant(mat3(M)));n.y*=mir<0.?-1.:1.;vL=n.y>0.?mix(uSide,uTop,n.y*n.y):mix(uSide,uBot,n.y*n.y);vK=vec3(0.);vU=vec2(0.);vLm=vec2(0.);gl_Position=projectionMatrix*viewMatrix*w;}`;
+vec4 w=M*vec4(transformed,1.);vW=w.xyz;vN=normalize(mat3(M)*objectNormal);vec3 n=vN;n.y*=uMir;vL=n.y>0.?mix(uSide,uTop,n.y*n.y):mix(uSide,uBot,n.y*n.y);vK=vec3(0.);vU=vec2(0.);vLm=vec2(0.);gl_Position=projectionMatrix*viewMatrix*w;}`;
 SH.dfs=SH.fs.replace('void main(){',`#ifdef PID
 varying float vRY;uniform float uHide;
 #endif
@@ -148,3 +159,7 @@ SH.quad='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 SH.down='precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float first;void main(){vec3 a=texture2D(t,v).rgb*.5;a+=(texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v-vec2(px.x,-px.y)).rgb)*.125;if(first>.5){a=min(a,vec3(12.));float l=max(a.r,max(a.g,a.b));a*=smoothstep(.75,2.1,l);}gl_FragColor=vec4(a,1.);}';
 SH.up='precision highp float;varying vec2 v;uniform sampler2D t,b;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)c+=texture2D(t,v+px*vec2(float(i),float(j))).rgb*(i==0?2.:1.)*(j==0?2.:1.);gl_FragColor=vec4(texture2D(b,v).rgb+c/16.*k,1.);}';
 SH.comp='precision highp float;varying vec2 v;uniform sampler2D t,b;uniform float ex,bl,tm,gr,asp;uniform vec3 wb;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}void main(){vec3 c=texture2D(t,v).rgb+texture2D(b,v).rgb*bl;c*=ex*wb;vec2 q=(v-.5)*vec2(min(asp,1.25),1.);c*=1.-dot(q,q)*.55;c=aces(c*.78);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.1);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));float n=fract(sin(dot(gl_FragCoord.xy+tm*37.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)*gr,1.);}';
+
+/* a mirror you are standing near: the store behind you, drawn from the other side of the glass */
+SH.mirV='varying vec2 vU;varying vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
+SH.mirF=SH.head+`varying vec2 vU;varying vec3 vW;uniform sampler2D tMir;uniform float uA;void main(){vec3 c=texture2D(tMir,gl_FragCoord.xy/uRes).rgb;vec2 e=min(vU,1.-vU);float d=smoothstep(0.,.03,min(e.x*.7,e.y));c*=vec3(.86,.9,.88)*(.72+.28*d);c+=vec3(.012);gl_FragColor=vec4(min(fogged(c,distance(uCam,vW)*.5),vec3(24.)),uA);}`;
