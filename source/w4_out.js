@@ -1,6 +1,6 @@
 /* write everything for the baker */
 async function buildAll(){const b=await(await fetch('out/people.bin')).arrayBuffer(),ix=await(await fetch('out/people.json')).json();PL=PeopleLib(T,b,ix);FONT=await(await fetch('out/font.json')).json();
- concourse();conMore();dept();vesperMore();food();foodMore();river();cine();water();waterMore();hotel();hotelMore();school();schoolMore();beach();beachMore();wind();hollis();weldon();upMore();brightDoor();bright();dynAll();
+ concourse();conMore();dept();vesperMore();food();foodMore();river();cine();water();waterMore();office();halls();beach();beachMore();wind();hollis();weldon();upMore();brightDoor();bright();dynAll();
  /* atlases: drawings on page 0, printed goods on page 1 */
  const atlas=[];for(const pg of[0,1]){const L=art.filter(a=>(a.pg||0)==pg),items=[...new Set(L.map(a=>a.c))].sort((p,q)=>q.height-p.height),W=2048,pos=new Map();let x=2,y=2,h=0;for(const c of items){if(x+c.width+2>W){x=2;y+=h+4;h=0}pos.set(c,[x,y]);x+=c.width+4;h=Math.max(h,c.height)}const H=Math.ceil((y+h+2)/64)*64,at=document.createElement('canvas');at.width=W;at.height=H;const g=at.getContext('2d');fill(g,'#808080',W,H);for(const[c,p]of pos)g.drawImage(c,p[0],p[1]);atlas.push([at,W,H]);
   for(const a of L){const[X,Y]=pos.get(a.c),w=a.c.width,k=a.c.height,m=a.em?'artem':pg?'prod':'art',c0=cur;cur=a.z;rect(m,a.P,a.A,a.B,a.n,(u,v)=>[(X+.5+u*(w-1))/W,1-(Y+.5+(1-v)*(k-1))/H],0xffffff,{v:1,s:a.s});cur=c0}}

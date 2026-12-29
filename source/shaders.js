@@ -145,7 +145,6 @@ c*=lin(texture2D(tMap,vU).rgb);
 vec3 V=normalize(uCam-vW);float f=abs(dot(normalize(vN),V));c=c*2.4+vec3(1.)*pow(f,3.)*max(max(c.r,c.g),c.b)*.9;
 #endif
 gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7),1.);}`;
-SH.sky=SH.head+`varying vec3 vW;uniform sampler2D tSky;uniform float uSk;void main(){portal(vW);vec3 d=normalize(vW-uCam);d.y*=uMir;vec2 u=vec2(fract(atan(d.x,d.z)/6.2831853),asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=lin(textureLod(tSky,u,0.).rgb);c+=c*smoothstep(.97,1.,c.g)*1.2;gl_FragColor=vec4(c*uSk,1.);}`;
 SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f+vec3(.02,.035,.034))/a,a);}`;
 /* water: clear when you look straight down, deeper in colour the further you look along it, with rings around whatever floats in it */
 SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec2 p=vW.xz;

@@ -77,19 +77,29 @@ for d,_,fs in os.walk('site'):
         p=os.path.join(d,f)[5:]
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
 step=r(step,"k=='dept'||k=='water'||","k=='dept'||k=='water'||AK.includes(k)||");logic=r(logic,"(S.y>4&&zoneNow!='dept'&&","(S.y>4&&!AK.includes(zoneNow)&&zoneNow!='dept'&&");logic=r(logic,"if(k!='con'&&k!='dept'&&k!='river')","if(k!='con'&&k!='dept'&&k!='river'&&!AK.includes(k))")
+# the hallways: walls are looked up in whichever piece stands there
+logic=r(logic,"for(const b of near(x,z,r))if(b[4]>y+.56&&b[1]<y+1.72)return true;return false};","if(y<5&&x>26&&x<170&&z>18&&z<54)x=hx(x);for(const b of near(x,z,r))if(b[4]>y+.56&&b[1]<y+1.72)return true;return false};")
+logic=r(logic,"const floorAt=(x,z,y)=>{let f=-99;","const floorAt=(x,z,y)=>{let f=-99;if(y<5&&x>26&&x<170&&z>18&&z<54)x=hx(x);")
+logic=r(logic,"sk:true,ride:-1,loop:0}","sk:true,ride:-1,loop:0,hl:0}")
+step=r(step,"if(z!='food'&&S.loop){S.loop=0;setStalls(0)}","if(z!='food'&&S.loop){S.loop=0;setStalls(0)}if(z!='halls')S.hl=0;")
+step=r(step," if(zoneNow=='food'&&S.x>70)"," if(zoneNow=='halls'){if(S.x>98){S.x-=24;S.hl++;cp.x-=24}else if(S.hl>0&&S.x<74){S.x+=24;S.hl--;cp.x+=24;if(S.hl>=12)S.hl-=8/* the way back is shorter than the way in */}}\n if(zoneNow=='food'&&S.x>70)")
+step=r(step,"act();else if(b.u>.965)warp(away())}","act()}")
+step=r(step,"rough=zoneNow=='hotel'||zoneNow=='cine'||zoneNow=='beach'&&S.y<6.1||zoneNow=='river'&&(S.x<-4||S.x>27||S.x>8&&S.x<13&&S.z>94&&S.z<104)","rough=zoneNow=='cine'||zoneNow=='beach'&&S.y<6.1||zoneNow=='river'&&S.x<4.9")
 # Brightwell's on the map: drawn at its own front door, with the river moved over a little to make room
 logic=r(logic,"for(const k of AK)if(S.seen.includes(k)){const b=Z[k].b;","for(const k of AK)if(k!='bright'&&S.seen.includes(k)){const b=Z[k].b;")
 logic=r(logic,"const mx=Math.max(-146,Math.min(66,S.x)),mz=Math.max(-102,Math.min(136,S.z));","const B_=zoneNow=='bright',mx=B_?2.7+(S.x-.95)*.38:zoneNow=='river'?13.4+(S.x+4.9)*.52:Math.max(-146,Math.min(66,S.x)),mz=B_?60+(S.z-260)*1.08:Math.max(-102,Math.min(136,S.z));")
 logic=r(logic,"g.lineTo(X(38),Y(11));g.lineTo(X(98),Y(11));g.stroke()","g.lineTo(X(38),Y(11));g.lineTo(X(56),Y(11));g.lineTo(X(56),Y(18));g.lineTo(X(98),Y(18));g.stroke()")
 logic=r(logic,"const ws=lab.length*6>w?lab.split(' '):[lab];","const ws=lab.length*6>w?lab.split(' '):[lab];{const m=Math.max(...ws.map(t=>g.measureText(t).width));if(m>w-6)g.font=((W<500?14:18)*(w-6)/m).toFixed(1)+'px \"Gochi Hand\",cursive'}")
 lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') and f.endswith('.jpg'))
+lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k')+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')
+i=h.index('The player skates polish');j=h.index('Hand-drawn dream map',i);h=h[:i]+'The player skates polished wood floors beside an indoor canal with swan boats that float through an abandoned drugstore and furniture store, past an endless food court, four department stores, offices full of cubicles, empty office hallways that never end, a cinema, a water park and an indoor beach. The mall is one big circle with no exits, no sky and no windows. '+h[j:]
 i=h.index('<div id="lucw">');j=h.index('<div id="btns">',i);h=h[:i]+'<div></div>'+h[j:]
 h=re.sub(r'#lucw\{[^}]*\}#lucw span\{[^}]*\}\n?','',h);h=re.sub(r'#bar\{[^}]*\}#bar i\{[^}]*\}\n?','',h).replace('<div id="warn"></div>','').replace('<div id="zone"></div><div id="msg"></div>','')
 i=h.index('<div class="scr" id="end">');j=h.index('<div class="scr" id="map">',i);h=h[:i]+h[j:];h=h.replace('<ul id="list"></ul>','').replace('What I remember so far','The mall so far')

@@ -1,8 +1,8 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride swans down the canal, get lost in an endless food court, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court and in office hallways that never stop, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
 
-The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. The river runs under a painted night ceiling, the beach has a painted sunset, and every window looks out on more mall.
+The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. Every ceiling is closed, and no window or painted sky shows whether it is day or night.
 
 Nobody else is in the mall. Every so often a faint shadow darts along the very edge of the view for less than a second. A turn of about 3 degrees is enough to make it disappear. In all four department stores, the mannequins change pose and place every time you look away, and they never move while you can see them. Each time you turn back, one of them is facing you, caught in the middle of a step in your direction. It is usually a different one, it stops a few meters away, and it goes back to its own department afterward. Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
@@ -18,6 +18,19 @@ Each one has two floors joined by escalators. The escalators in the three open s
 | Brightwell's | The other end of the main hall, facing Vesper's | A holiday shop with trees and nutcrackers, beauty and fragrance counters under a chandelier, shoes, handbags, men's suits, jewelry, and watches downstairs. Women's and evening clothes, fitting rooms, toys, a tea room with a piano, linens, kitchen, gift wrap, and customer service upstairs |
 | Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
 | Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
+
+## The other places
+
+| Place | Where | What is inside |
+| --- | --- | --- |
+| Harlan Drug & Food | Beside Brightwell's, through the arch over the canal | A closed drugstore: half-empty aisles, coolers with a few lights still on, registers, one-hour photo, and a pharmacy counter with its shutter half down |
+| Dunmore Furniture | Across the canal from the drugstore | A closed furniture store with sofas and tables under dust sheets, bare mattresses, a wall of lamps, and a credit desk |
+| Offices | Upstairs | Eighty cubicles, some screens still on, a glass meeting room, a break room, and a wall of mail cubbies |
+| Hallways | Downstairs | Empty office hallways that never end: closed doors, turns, crossings, and whole floors that somebody moved out of. The way back is always shorter than the way in |
+| Food Court | Downstairs | Repeats forever, with different food stands each time around |
+| Cinema 8, Water Park, Indoor Beach | Around the main hall | A film of you, slides and a pool, and a boardwalk in front of a painted wall |
+
+The swans make a full circle. They leave the booth by Vesper's, cross the main hall, pass between the drugstore and the furniture store, go under a plastic curtain into a dark stockroom, and come out at the booth again. You can hop on or off anywhere.
 
 ## Play
 
