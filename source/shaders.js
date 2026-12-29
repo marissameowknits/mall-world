@@ -102,7 +102,11 @@ vec3 en=textureLod(tEnv,Rr,ro*6.5).rgb;float av=max(dot(textureLod(tEnv,Rr,7.).r
 #ifdef PLANAR
 float pk=uRefl*(1.-smoothstep(.05,.4,abs(vW.y-uH)))*smoothstep(.7,.95,normalize(vN).y);if(pk>.01){vec2 s=gl_FragCoord.xy/uRes+vec2(N.x,N.z)*mix(.045,.012,ro);vec3 pr=textureLod(tRefl,s,ro*ro*14.+.6*ro+min(D*.02,.5)*ro).rgb;sp=mix(sp,pr,pk);}
 #endif
-c=c*(1.-F*(1.-me))+sp*F*(1.-.55*ro*(1.-me));if(cl>.5)c+=al*E*pow(1.-nv,2.5)*.32;}
+c=c*(1.-F*(1.-me))+sp*F*(1.-.55*ro*(1.-me));if(cl>.5)c+=al*E*pow(1.-nv,2.5)*.32;
+#ifdef CAR
+if(me>.8&&me<.96){c+=al*E*.85;vec3 cg=normalize(vN);if(dot(cg,V)<0.)cg=-cg;float cv=clamp(dot(cg,V),0.,1.),cf=.05+.95*pow(1.-cv,5.);c=c*(1.-cf)+textureLod(tEnv,reflect(-V,cg),.4).rgb*cf;}
+#endif
+}
 else c+=al*me*E*.7;
 gl_FragColor=vec4(min(fogged(c,D),vec3(24.)),1.);}`;
 /* emissive things */
@@ -121,6 +125,7 @@ gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7),1.);}`;
 SH.sky=SH.head+`varying vec3 vW;uniform sampler2D tSky;uniform float uSk;void main(){vec3 d=normalize(vW-uCam);d.y*=uMir;vec2 u=vec2(fract(atan(d.x,d.z)/6.2831853),asin(clamp(d.y,-1.,1.))/3.14159265+.5);vec3 c=lin(textureLod(tSky,u,0.).rgb);c+=c*smoothstep(.97,1.,c.g)*1.2;gl_FragColor=vec4(c*uSk,1.);}`;
 SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f+vec3(.02,.035,.034))/a,a);}`;
 /* water: clear when you look straight down, deeper in colour the further you look along it, with rings around whatever floats in it */
+SH.carGlass=SH.head+`varying vec3 vW,vN;void main(){vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.4).rgb;float a=clamp(.62+f*.4,0.,1.);gl_FragColor=vec4(fogged((r*f+vec3(.004,.005,.005)*(1.-f))/a,D),a);}`;
 SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];void main(){vec3 V=uCam-vW;float D=length(V);V/=D;vec2 p=vW.xz;
 vec2 a=texture2D(tWater,p*.16-uFlow*uT*.16).xy*2.-1.,b=texture2D(tWater,p*.37-uFlow*uT*.3+vec2(uT*.02,.3)).xy*2.-1.,e=texture2D(tWater,p*.055-uFlow*uT*.05+vec2(.4,uT*.008)).xy*2.-1.;vec2 n=(a*.5+b*.34+e*.5)*.5;
 for(int i=0;i<7;i++){vec4 q=uRp[i];vec2 g=p-q.xy;float L=length(g);if(L<7.&&L>.05)n+=g/L*cos(L*12.-uT*6.)*q.z*exp(-abs(L-q.w)*1.15)*smoothstep(.2,.8,L);}

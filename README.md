@@ -42,7 +42,6 @@ The page has to be served this way. A double click on `index.html` will not load
 | Look | Mouse | Right thumb |
 | Faster | Shift | Fast button |
 | Jump | Space | Jump button |
-| Skates on or off | R | Skates button |
 | Ride a swan | E | Button that appears beside a swan |
 | Map | M | Map button |
 
@@ -62,6 +61,10 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, toy store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`.
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
+
+## Credits
+
+The car on the turntable is based on [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It was changed for this game: simplified, recolored, and stripped of logos. Everything else in the mall is drawn by the code in `source/`.
 
 ## Adjust
 

@@ -81,6 +81,7 @@ lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') an
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
 js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k')+'})();\n'
+js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')
@@ -89,7 +90,9 @@ h=re.sub(r'#lucw\{[^}]*\}#lucw span\{[^}]*\}\n?','',h);h=re.sub(r'#bar\{[^}]*\}#
 i=h.index('<div class="scr" id="end">');j=h.index('<div class="scr" id="map">',i);h=h[:i]+h[j:];h=h.replace('<ul id="list"></ul>','').replace('What I remember so far','The mall so far')
 h=h.replace("Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.","The mall goes around in a circle, and there is no way out.")
 h=h.replace('id="wander" disabled>Just wander','id="wander" style="display:none" disabled>Start over')
+h=h.replace('<button id="sk" class="on" aria-pressed="true">Skates</button>','').replace(',.touch #sk','');h=re.sub(r'#sk\{[^}]*\}','',h);h=re.sub(r'#sk\.on,','',h);assert '"sk"' not in h and '#sk' not in h
 h+='''<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="people.js"></script><script src="shaders.js"></script><script src="game.js"></script></body></html>
 '''
+h=h.replace('<p class="keys" id="keys"></p>','<p class="keys" id="keys"></p><p class="cr">Car model by Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, simplified.</p>').replace('.keys{','.cr{font-size:12px;opacity:.6;margin:8px 0 0!important}.keys{');assert 'class="cr"' in h
 open('site/index.html','w').write(h);print(len(js),len(h))

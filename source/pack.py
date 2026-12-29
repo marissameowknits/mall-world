@@ -24,14 +24,14 @@ def order(P,I):
     f=I.ravel();_,first=np.unique(f,return_index=True);vo=f[np.sort(first)];back=np.full(n,-1,np.int64);back[vo]=np.arange(len(vo));return vo,back[f],cnt
 TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood ptile cpt vct oldvct slat loop art prod artem frond willow ivy fern'.split())
 out=[];pages=[p for p in pk['pages']];PH={}
-def emit(z,m,s,P,Nn,Rg,C,Mt,I,L=None,K=None,U=None,LU=None,pg=-1):
+def emit(z,m,s,P,Nn,Rg,C,Mt,I,L=None,K=None,U=None,LU=None,pg=-1,raw_=0):
     cut=None
     if m in('solid','cloth','glow','folk') and I.size>=1500:
         vo,I,cut=order(P,I.ravel().astype(np.int64));P,Nn,Rg,C,Mt=P[vo],Nn[vo],Rg[vo],C[vo],Mt[vo]
         if L is not None:L=L[vo]
         if K is not None:K=K[vo]
         if U is not None:U=U[vo]
-    C=np.where(Mt[:,None]>.75,C*.5+.5*np.array([.93,.84,.7],np.float32),C)
+    if not raw_:C=np.where(Mt[:,None]>.75,C*.5+.5*np.array([.93,.84,.7],np.float32),C)
     lo=P.min(0);hi=P.max(0);sc=np.maximum(hi-lo,1e-4);p=np.round((P-lo)/sc*65535).astype(np.uint16);e=dict(z=z,m=m,s=int(s),nv=len(P),ni=int(I.size),lo=[round(float(v),4) for v in lo],sc=[round(float(v),5) for v in sc],pg=pg)
     if cut and cut[0]<I.size:e['ct']=cut
     e['p']=put(delta(p));e['n']=put(dbyte(np.concatenate([np.round(np.clip(Nn,-1,1)*127).astype(np.int8).view(np.uint8),np.round(np.clip(Rg,0,1)*127).astype(np.uint8)[:,None]],1)));e['c']=put(dbyte(np.concatenate([np.round(C*255).astype(np.uint8),np.round(Mt*255).astype(np.uint8)[:,None]],1)))
@@ -75,7 +75,12 @@ for k,im in imgs.items():
     if pages[k]==1:Image.fromarray(enc(im[...,3:])).save(f'site/tex/lk{k}.jpg',quality=90,subsampling=0)
 dyn={}
 for k,m in d['dyn'].items():
+    if k=='auto':continue
     n=m['nv'];P=f32(m['p'],n*3).reshape(-1,3);N_=f32(m['n'],n*3).reshape(-1,3);C=f32(m['c'],n*3).reshape(-1,3);q=f32(m['q'],n*2).reshape(-1,2);I=raw[m['i']:m['i']+m['ni']*4].view('<u4').astype(np.int64);emit('dyn',k,0,P,N_,q[:,0],C,q[:,1],I)
+# the car on the turntable
+car=json.load(open('out/car.json'))
+for k,m in car.items():
+    a=lambda q,n:np.array(m[q],np.float32).reshape(-1,n);q=a('q',2);vo=[];I=np.array(m['i'],np.int64);_,first=np.unique(I,return_index=True);vo=I[np.sort(first)];back=np.zeros(len(q),np.int64);back[vo]=np.arange(len(vo));emit('dyn',k,0,a('p',3)[vo],a('n',3)[vo],q[vo,0],a('c',3)[vo],q[vo,1],back[I],raw_=1)
 S=np.array(d['solids'],'<f4');po=put(np.concatenate([enc(Ep)],1));so=put(S)
 json.dump(dict(mesh=out,grids=pk['grids'],probes=po,np=npb,solids=so,ns=len(S),conv=d['conv'],lifts=d['lifts'],spots=d['spots'],lm={str(k):[2048,v] for k,v in H.items()},EM=EM,size=len(buf)),open('site/data/mall.json','w'),separators=(',',':'))
 co=zlib.compressobj(9,zlib.DEFLATED,31);z=co.compress(bytes(buf))+co.flush();open('site/data/mall.bin','wb').write(z);print('meshes',len(out),'raw MB',len(buf)/1e6,'packed MB',len(z)/1e6,'verts',sum(m['nv'] for m in out),'tris',sum(m['ni'] for m in out)//3)
