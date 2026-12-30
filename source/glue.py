@@ -21,6 +21,8 @@ step=r(step,"glide=S.sk&&!wet&&!low&&!rough","glide=S.sk&&!wet&&!rough&&!(shop&&
 step=r(step,"if(low)for(const m of mann)if(Math.abs(m.y-S.y)<1.2)bump(m.x,m.z,.62);","for(const m of mann)if(Math.abs(m.y-S.y)<1.2)mBump(m);")
 step=r(step,"say('Nobody has shopped here in years. Dust grabs your wheels, but you feel lighter. Try a long jump.',5)","say('This store closed years ago. Somebody still pays for most of the lights. Wheels only roll on the waxed aisle.',6)")
 step=r(step,'const zoneOf=','const waxed=(x,z,y)=>{const a=Math.abs(x);return a<2.1&&z>-73.5&&y<3||a<12.1&&(z<-70.5&&z>-73.5||z<-91.5&&z>-94.5)||a>9.1&&a<12.1&&z<-70.5&&z>-94.5||x<-12&&z<-80.5&&z>-83.1||y<3&&x>12&&(z<-62.3&&z>-80.7||z<-82.9)};\nconst zoneOf=')
+step=r(step,"const zoneOf=()=>{","const zoneOf=()=>{if(inPool(S.x,S.z,S.y))return'water';")
+step=r(step,"(zoneNow=='water'&&S.y<-.3&&S.x>-52&&S.x<-30)","(zoneNow=='water'&&S.y<-.3)")
 # nobody chases you, nothing runs out, nothing to collect, nothing pops up, and no way out
 def cut(s,a,b,new=''):
     i=s.index(a);j=s.index(b,i);return s[:i]+new+s[j:]
@@ -79,16 +81,18 @@ for d,_,fs in os.walk('site'):
         if p.startswith(('data','tex')):sz[p]=os.path.getsize('site/'+p)
 step=r(step,"k=='dept'||k=='water'||","k=='dept'||k=='water'||AK.includes(k)||");logic=r(logic,"(S.y>4&&zoneNow!='dept'&&","(S.y>4&&!AK.includes(zoneNow)&&zoneNow!='dept'&&");logic=r(logic,"if(k!='con'&&k!='dept'&&k!='river')","if(k!='con'&&k!='dept'&&k!='river'&&!AK.includes(k))")
 # the hallways: walls are looked up in whichever piece stands there
-logic=r(logic,"for(const b of near(x,z,r))if(b[4]>y+.56&&b[1]<y+1.72)return true;return false};","if(y<5&&x>26&&x<170&&z>18&&z<54)x=lpX('halls',x);else if(y>5&&x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office')x=lpX('office',x);for(const b of near(x,z,r))if(b[4]>y+.56&&b[1]<y+1.72)return true;return false};")
+logic=r(logic,"if(y<5&&!inA(x,z)&&(","if(!inPool(x,z,y)&&y<5&&!inA(x,z)&&(")
+logic=r(logic,"for(const b of near(x,z,r))if(b[4]>y+.56&&b[1]<y+1.72)return true;return false};","if(y<5&&x>26&&x<170&&z>18&&z<54)x=lpX('halls',x);else if(y>5&&x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office')x=lpX('office',x);let up=.56;if(inPool(x,z,y)){if(lpDz(x)){z+=400}x=lpX('water',x);if(y<-.6)up=1.45/* you can always climb out at the edge */}for(const b of near(x,z,r))if(b[4]>(b[4]<.12?y+up:y+.56)&&b[1]<y+1.72)return true;return false};")
 logic=r(logic,"const floorAt=(x,z,y)=>{let f=-99;","const floorAt=(x,z,y)=>{let f=-99;if(y<5&&x>26&&x<170&&z>18&&z<54)x=lpX('halls',x);else if(y>5&&x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office')x=lpX('office',x);")
-logic=r(logic,"sk:true,ride:-1,loop:0}","sk:true,ride:-1,loop:0,hl:0,ol:0}")
-step=r(step,"if(z!='food'&&S.loop){S.loop=0;setStalls(0)}","if(z!='food'&&S.loop){S.loop=0;setStalls(0)}if(z!='halls')S.hl=0;if(z!='office')S.ol=0;")
-step=r(step," if(zoneNow=='food'&&S.x>70)"," if(zoneNow=='halls'){if(S.x>98){S.x-=24;S.hl++;cp.x-=24;moved('halls',-24)}else if(S.hl>0&&S.x<74){S.x+=24;S.hl--;cp.x+=24;moved('halls',24);if(S.hl>=12)S.hl-=8/* the way back is shorter than the way in */}}if(zoneNow=='office'){if(S.x<-90){S.x+=20;S.ol++;cp.x+=20;moved('office',20)}else if(S.ol>0&&S.x>-66){S.x-=20;S.ol--;cp.x-=20;moved('office',-20);if(S.ol>=9)S.ol-=6}}\n if(zoneNow=='food'&&S.x>70)")
+logic=r(logic,"let f=-99;if(y<5&&x>26","let f=-99;if(inPool(x,z,y)){if(lpDz(x))z+=400;x=lpX('water',x);const u=y<-.6?1.45:.56;for(const b of near(x,z,.2))if(b[4]<=(b[4]<.12?y+u:y+.56)&&b[4]>f)f=b[4];return Math.max(f,-1.32)/* deeper than that, you float */}if(y<5&&x>26")
+logic=r(logic,"sk:true,ride:-1,loop:0}","sk:true,ride:-1,loop:0,hl:0,ol:0,wl:0}")
+step=r(step,"if(z!='food'&&S.loop){S.loop=0;setStalls(0)}","if(z!='food'&&S.loop){S.loop=0;setStalls(0)}if(z!='halls')S.hl=0;if(z!='office')S.ol=0;if(z!='water')S.wl=0;")
+step=r(step," if(zoneNow=='food'&&S.x>70)"," if(zoneNow=='halls'){if(S.x>98){S.x-=24;S.hl++;cp.x-=24;moved('halls',-24)}else if(S.hl>0&&S.x<74){S.x+=24;S.hl--;cp.x+=24;moved('halls',24);if(S.hl>=12)S.hl-=8/* the way back is shorter than the way in */}}if(zoneNow=='water'){if(S.x<-98){S.x+=24;S.wl++;cp.x+=24;moved('water',24)}else if(S.wl>0&&S.x>-74){S.x-=24;S.wl--;cp.x-=24;moved('water',-24);if(S.wl>=15)S.wl-=10}}if(zoneNow=='office'){if(S.x<-90){S.x+=20;S.ol++;cp.x+=20;moved('office',20)}else if(S.ol>0&&S.x>-66){S.x-=20;S.ol--;cp.x-=20;moved('office',-20);if(S.ol>=9)S.ol-=6}}\n if(zoneNow=='food'&&S.x>70)")
 step=r(step,"act();else if(b.u>.965)warp(away())}","act()}")
 step=r(step,"rough=zoneNow=='hotel'||zoneNow=='cine'||zoneNow=='beach'&&S.y<6.1||zoneNow=='river'&&(S.x<-4||S.x>27||S.x>8&&S.x<13&&S.z>94&&S.z<104)","rough=zoneNow=='cine'||zoneNow=='beach'&&S.y<6.1||zoneNow=='river'&&S.x<4.9")
 # Brightwell's on the map: drawn at its own front door, with the river moved over a little to make room
 logic=r(logic,"for(const k of AK)if(S.seen.includes(k)){const b=Z[k].b;","for(const k of AK)if(k!='bright'&&S.seen.includes(k)){const b=Z[k].b;")
-logic=r(logic,"const mx=Math.max(-146,Math.min(66,S.x)),mz=Math.max(-102,Math.min(136,S.z));","const B_=zoneNow=='bright',mx=B_?2.7+(S.x-.95)*.38:zoneNow=='river'?13.4+(S.x+4.9)*.52:Math.max(-146,Math.min(66,S.x)),mz=B_?60+(S.z-260)*1.08:Math.max(-102,Math.min(136,S.z));")
+logic=r(logic,"const mx=Math.max(-146,Math.min(66,S.x)),mz=Math.max(-102,Math.min(136,S.z));","const B_=zoneNow=='bright',mx=B_?2.7+(S.x-.95)*.38:zoneNow=='water'?Math.max(-62,S.x):zoneNow=='river'?13.4+(S.x+4.9)*.52:Math.max(-146,Math.min(66,S.x)),mz=B_?60+(S.z-260)*1.08:Math.max(-102,Math.min(136,S.z));")
 logic=r(logic,"g.lineTo(X(38),Y(11));g.lineTo(X(98),Y(11));g.stroke()","g.lineTo(X(38),Y(11));g.lineTo(X(56),Y(11));g.lineTo(X(56),Y(18));g.lineTo(X(98),Y(18));g.stroke()")
 logic=r(logic,"const ws=lab.length*6>w?lab.split(' '):[lab];","const ws=lab.length*6>w?lab.split(' '):[lab];{const m=Math.max(...ws.map(t=>g.measureText(t).width));if(m>w-6)g.font=((W<500?14:18)*(w-6)/m).toFixed(1)+'px \"Gochi Hand\",cursive'}")
 lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') and f.endswith('.jpg'))
@@ -96,12 +100,12 @@ lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') an
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
 js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
-js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapX=(x,y,z)=>y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),z,.02))if(b[1]<y&&b[4]>y")
+js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapZ=(x,y,z)=>inPool(x,z,y)&&lpDz(x)?z+400:z,mapX=(x,y,z)=>inPool(x,z,y)?lpX('water',x):y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),mapZ(x,y,z),.02))if(b[1]<y&&b[4]>y")
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')
-i=h.index('The player skates polish');j=h.index('Hand-drawn dream map',i);h=h[:i]+'The player skates polished wood floors beside an indoor canal with swan boats that float through an abandoned drugstore and furniture store, past an endless food court, four department stores, an office floor and white hallways that never end, a cinema with its own eerie film, a water park and an indoor beach. Mannequins move only when unseen. One big circle, no exits, no sky. '+h[j:]
+i=h.index('The player skates polish');j=h.index('Hand-drawn dream map',i);h=h[:i]+'The player skates polished wood floors beside an indoor canal with swan boats that float through an abandoned drugstore and furniture store, past an endless food court, four department stores, an office floor, white hallways and dreamlike tiled pools that never end, a cinema with its own eerie film, and an indoor beach. Mannequins move only when unseen. One big circle, no exits, no sky. '+h[j:]
 i=h.index('<div id="lucw">');j=h.index('<div id="btns">',i);h=h[:i]+'<div></div>'+h[j:]
 h=re.sub(r'#lucw\{[^}]*\}#lucw span\{[^}]*\}\n?','',h);h=re.sub(r'#bar\{[^}]*\}#bar i\{[^}]*\}\n?','',h).replace('<div id="warn"></div>','').replace('<div id="zone"></div><div id="msg"></div>','')
 i=h.index('<div class="scr" id="end">');j=h.index('<div class="scr" id="map">',i);h=h[:i]+h[j:];h=h.replace('<ul id="list"></ul>','').replace('What I remember so far','The mall so far')

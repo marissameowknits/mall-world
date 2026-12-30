@@ -1,6 +1,6 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court, in white hallways that never stop, and in an office floor that repeats forever, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court, in white hallways that never stop, in an office floor that repeats forever, and in a maze of tiled pools, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. Every ceiling is closed, and no window or painted sky shows whether it is day or night.
 
@@ -11,7 +11,7 @@ Nobody else is in the mall. Every so often a faint shadow darts along the very e
 - **Store windows:** walk past, look away, and look back. One of them has turned to you, and it may be standing right at the glass with its hands on it.
 - **Vesper's:** the old ones are chipped and worn. Some have lost a head or an arm, and some still stand under dust sheets.
 
-They also turn up outside the stores, under the same rules. They sit in the food court, in the cinema, at desks in the offices, on benches, and on the beach loungers, and one of them always has its head turned to you when you look back. One rides a swan. In the hallways and offices there is sometimes a figure standing far down the way you just looked, and it is gone the next time.
+They also turn up outside the stores, under the same rules. They sit in the food court, in the cinema, at desks in the offices, on benches, in the massage chairs, on the beach loungers, and in the chair where Santa sat, and one of them always has its head turned to you when you look back. One rides a swan. In the hallways, the offices, and the pools there is sometimes a figure standing far down the way you just looked, and it is gone the next time.
 
 A few more things go wrong on their own:
 
@@ -22,7 +22,7 @@ A few more things go wrong on their own:
 
 Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
-The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Café tables, chairs, umbrellas, and a coffee cart fill the floor in front of Brightwell's. Every store name and sign in the game is made up.
+The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Café tables, chairs, umbrellas, and a coffee cart fill the floor in front of Brightwell's. There are signs that hang from the galleries, massage chairs, armchairs to wait in, a sales island under a grey cloth, a mop somebody left, and a set for photos with Santa that nobody came to take down. Every store name and sign in the game is made up.
 
 ## The department stores
 
@@ -35,6 +35,10 @@ Each one has two floors joined by escalators. The escalators in the three open s
 | Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
 | Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
+## The stairs
+
+The stairs are built to the proportions that public buildings in the United States use: steps about 17 cm (6.7 inches) high and 30 cm (12 inches) deep, a landing halfway up, and rails on both sides that begin before the first step. The bridges over the canal have ten steps on each side. The aisles in the cinema climb 17 cm at a time instead of half a meter. The low space under every escalator is closed off, the way it is in a real mall. The wide steps that lead down into the pools have no rails in some rooms.
+
 ## The other places
 
 | Place | Where | What is inside |
@@ -44,7 +48,8 @@ Each one has two floors joined by escalators. The escalators in the three open s
 | Offices | Upstairs | A low yellow office floor that never ends. Rows of identical cubicles with nothing on the desks and every screen the same, then the same floor again with only the marks where the cubicles stood |
 | Hallways | Downstairs | Bright white corridors with a low ceiling and no signs, laid out like a maze: turns, dead ends, crossings that lead back to themselves, and one huge room with a green carpet and four desks. The way back is always shorter than the way in |
 | Food Court | Downstairs | Repeats forever, with different food stands each time around |
-| Cinema 8, Water Park, Indoor Beach | Around the main hall | A film that you should not watch alone, slides and a pool, and a boardwalk in front of a painted wall |
+| Pools | Downstairs, behind the sign that says Swim Center | White tile and still water that never end: a hall of columns in ankle-deep water, a round pool with a gallery and two staircases, a great pool with a slide that comes out of the wall, a dark one lit only from under the water, and small colored rooms with sunken baths. You wade, you float where it is deep, and you can climb out anywhere |
+| Cinema 8, Indoor Beach | Upstairs | A film that you should not watch alone, and a boardwalk in front of a painted wall |
 
 The swans make a full circle. They leave the booth by Vesper's, cross the main hall, pass between the drugstore and the furniture store, go under a plastic curtain into a dark stockroom, and come out at the booth again. You can hop on or off anywhere.
 

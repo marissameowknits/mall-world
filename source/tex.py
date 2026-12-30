@@ -103,6 +103,10 @@ seam=np.exp(-((X-2)/1.4)**2);A*=(1-.22*seam)[...,None];rt=np.random.default_rng(
 for k in range(46):
     x,y=rt.random(2)*n;cv2.ellipse(sp,(int(x),int(y)),(int(rt.uniform(2,17)),int(rt.uniform(2,13))),rt.uniform(0,180),0,360,float(rt.uniform(.2,.8)),-1,cv2.LINE_AA)
 sp=cv2.GaussianBlur(sp,(0,0),2.2);A*=(1-.45*sp)[...,None];save('cpt',A,lp*.5+f*.55-seam*1.2,np.full((n,n),.96)-.1*sp,1.)
+# the white tile of the pools: ten centimetres square, set by hand, so every one leans a little its own way
+n=1024;q=n//16;Y,X=np.mgrid[0:n,0:n].astype(np.float32);tid=((X//q)+16*(Y//q)).astype(int);r=np.random.default_rng(391);u=X%q;v=Y%q;e=np.minimum(np.minimum(u,q-1-u),np.minimum(v,q-1-v));gr=1-sm(1.2,2.6,e);tone=r.normal(0,1,256)[tid];warm=r.normal(0,1,256)[tid];tx=r.normal(0,1,256)[tid];ty=r.normal(0,1,256)[tid];f=fbm(n,2.4,seed=392);g=fbm(n,.6,seed=393)
+A=np.ones((n,n,3))*np.array([.875,.895,.885])*(1+.014*tone+.010*f)[...,None];A*=1+np.dstack([.006*warm,0*warm,-.006*warm]);A=lerp(A,hx('#c6cfca')*(1+.05*g)[...,None],gr[...,None]*.85);A*=(1-.05*np.exp(-((e-3.2)/1.6)**2))[...,None]
+save('wtile',A,-gr*1.5+(u/q-.5)*tx*.55+(v/q-.5)*ty*.55+.10*f+sm(2.,8.,e)*.5,.13+.62*gr+.03*np.abs(f)+.02*np.abs(tone),1.2)
 # office carpet tiles: spotless, each one turned a quarter from the next. nobody has ever walked here
 n=1024;q=n//4;Y,X=np.mgrid[0:n,0:n].astype(np.float32);tx=(X//q).astype(int);ty=(Y//q).astype(int);al=((tx+ty)%2).astype(np.float32);r=np.random.default_rng(371)
 a=fbm(n,.5,.35,2.2,seed=372);b=fbm(n,.5,2.2,.35,seed=373);l1=np.sin(X*2*np.pi/8);l2=np.sin(Y*2*np.pi/8);ln=np.where(al>.5,l1,l2);gr=np.where(al>.5,a,b);tone=r.normal(0,1,16)[tx+4*ty];u=X%q;v=Y%q;e=np.minimum(np.minimum(u,q-1-u),np.minimum(v,q-1-v));sm_=np.exp(-(e/1.5)**2)

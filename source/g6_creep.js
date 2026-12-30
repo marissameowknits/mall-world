@@ -20,15 +20,15 @@ function seatBring(yaw,half){const L=seats[zoneNow];if(!L)return false;let b=nul
 /* the ones that stand about in the offices and hallways are nowhere at all until you look away */
 const park=m=>{m.co=0;m.gl=0;m.x=m.hx=4000;m.z=m.hz=4000;mPose(m,0);mPut(m)};
 /* how far off they keep, and how often one is there when you look back */
-const CZ={halls:{near:8,far:25,stop:6.4,drop:42,p:.5},office:{near:6,far:20,stop:4.6,drop:34,p:.75},food:{near:5,far:14,stop:4,drop:24,p:.8},cine:{near:5,far:14,stop:4,drop:24,p:.85},water:{near:5,far:15,stop:4,drop:26,p:.6},beach:{near:5,far:15,stop:4,drop:26,p:.6}};
-for(const k in CZ)MAV[k]=()=>false;MAV.con=MAV.con||(()=>false);MAV.cine=x=>x<45.4;MAV.water=(x,z)=>x>-53&&x<-29&&z>-21&&z<7;MAV.beach=(x,z)=>x>48.5&&x<67;
+const CZ={halls:{near:8,far:25,stop:6.4,drop:42,p:.5},office:{near:6,far:20,stop:4.6,drop:34,p:.75},food:{near:5,far:14,stop:4,drop:24,p:.8},cine:{near:5,far:14,stop:4,drop:24,p:.85},water:{near:5.5,far:19,stop:4.4,drop:30,p:.7},beach:{near:5,far:15,stop:4,drop:26,p:.6}};
+for(const k in CZ)MAV[k]=()=>false;MAV.con=MAV.con||(()=>false);MAV.cine=x=>x<45.4;MAV.beach=(x,z)=>x>48.5&&x<67;
 function seatInit(put,J){const U_=[OUT.mens[0],OUT.casual[0],OUT.mens[2],OUT.casual[2],OUT.denim[1],OUT.mens[1],OUT.casual[4],OUT.mens[4],OUT.denim[0]],SKN=[0xe6ded0,0xd9cbb8,0xcdbda6,0xe0d6c8,0xbfae98];let q=0;
- for(const s of J.spots.sit||[]){const k=s[5],L=seats[s[4]]=seats[s[4]]||[];if(k==3)for(const e of[-.62,.62])for(const f of[0,Math.PI]){const r=s[3]+f;L.push([s[0]+Math.cos(s[3])*e,s[1],s[2]-Math.sin(s[3])*e,r])}else L.push([s[0]-Math.sin(s[3])*.02,s[1],s[2]-Math.cos(s[3])*.02,s[3]])}
+ for(const s of J.spots.sit||[]){const k=s[5],L=seats[s[4]]=seats[s[4]]||[];if(k==3)for(const e of[-.62,.62])for(const f of[0,Math.PI]){const r=s[3]+f;L.push([s[0]+Math.cos(s[3])*e,s[1],s[2]-Math.sin(s[3])*e,r])}else for(let n=k==5?4:1;n--;)L.push([s[0]-Math.sin(s[3])*.02,s[1]+(k==5?.12:0),s[2]-Math.cos(s[3])*.02,s[3]])}
  seats.cine=[];for(let r=0;r<10;r++)for(let i=0;i<28;i++){const z=-22+i*1.1;if(z>-8.6&&z<-6.8||z>8)continue;seats.cine.push([46+2*r+1.13,6+.5*r,z+.45,-HP])}
  seats.beach=(seats.beach||[]);for(let i=0;i<7;i++)seats.beach.push([34+2.2*i,6.36,i%2?44:20.5+.2*i,Math.PI,0,1]);
  const add=(zn,n,x={})=>{if(!seats[zn]||!seats[zn].length)return;for(let i=0;i<n;i++){const o=i%4==3?bareM(SKN[q%5]):U_[q%9],s=seats[zn][(i*37+11)%seats[zn].length];put([s[0],s[1],s[2],0,s[3]],o,{zn,k:STH+3,kd:4,mi:i%6==5?1:0,wr:.25+.1*(q%4),sk:SKN[q++%5],...x})}};
- add('food',8,{n2:15});add('cine',9,{n1:2.2,n2:13});add('office',5,{n1:3.2,n2:18});add('con',4,{n1:3.5,n2:22});add('beach',2,{lie:1,n1:3,n2:24,k:LIE+2});
- const st=(zn,y,n)=>{for(let i=0;i<n;i++){const o=q%3==0?bareM(SKN[q%5]):U_[(q*2)%9];put([4000,y,4000,0,0],o,{zn,rv:1,wr:.3,sk:SKN[q++%5]})}};st('halls',0,2);st('office',6,2);st('food',0,1);st('water',0,1);st('beach',6,1);st('cine',6,1);
+ add('food',8,{n2:15});add('cine',9,{n1:2.2,n2:13});add('office',5,{n1:3.2,n2:18});add('con',6,{n1:3.5,n2:22});add('beach',2,{lie:1,n1:3,n2:24,k:LIE+2});
+ const st=(zn,y,n)=>{for(let i=0;i<n;i++){const o=q%3==0?bareM(SKN[q%5]):U_[(q*2)%9];put([4000,y,4000,0,0],o,{zn,rv:1,wr:.3,sk:SKN[q++%5]})}};st('halls',0,2);st('office',6,2);st('food',0,1);st('water',0,2);st('beach',6,1);st('cine',6,1);
  /* somebody else on the canal */
  for(const i of[1,4]){const o=i==1?U_[0]:bareM(SKN[2]),m=new T.Mesh(mGeo(o.b,STH+3),mannMat(o,.3,SKN[i%5]));ride[i].g.add(m);m.position.set(0,.235,-.5);riders.push({m,i,o,seen:0})}}
 const riders=[];
@@ -71,6 +71,14 @@ const pics=[],picG=[];
 function picInit(J){if(!TXR.pics)return;for(let k=0;k<8;k++){const g=new T.PlaneGeometry(1,1.5),u=g.attributes.uv,a=(k%4)/4,b=k<4?.5:0;for(let i=0;i<4;i++)u.setXY(i,a+.002+u.getX(i)*.246,b+.002+u.getY(i)*.496);picG.push(g)}
  (J.spots.pic||[]).forEach((p,i)=>{if(i%4!=1)return;const n=[Math.sin(p[3]),Math.cos(p[3])],q=probe(p[0]+n[0]*.6,p[1],p[2]+n[1]*.6,p[5]),m=new T.Mesh(picG[i%4],new T.ShaderMaterial({vertexShader:SH.picV,fragmentShader:SH.pic,uniforms:{...U,tMap:{value:TXR.pics},uGain:{value:q.s.clone().multiplyScalar(1.9)}}}));m.position.set(p[0]+n[0]*.042,p[1],p[2]+n[1]*.042);m.rotation.y=p[3];m.scale.setScalar(p[4]);m.matrixAutoUpdate=false;m.updateMatrix();G[p[5]].add(m);pics.push({m,k:(i>>2)%4,s:0,seen:0,p:m.position,zn:p[5]});m.geometry=picG[(i>>2)%4]})}
 function picStep(){const P=cam.position;for(const q of pics){const d=q.p.distanceTo(P);q.m.visible=d<40;if(d>40)continue;mS2.center.copy(q.p);mS2.radius=1.05;const v=fr_.intersectsSphere(mS2);if(v)q.seen=1;else if(q.seen){q.seen=0;q.s=R()<.55?1:0;q.m.geometry=picG[q.k+q.s*4]}}}
+/* ---------- the pools ---------- */
+/* the water takes its brightness from the room it lies in. rings run out from wherever you wade */
+let PBR=null;const PDEP=[1,.13,1,1.9,1,.5],RPL={x:0,z:0,a:0,t:0};
+function poolStep(dt){if(zoneNow!='water'&&!G.water.visible)return;if(!PBR){PBR=[];for(let p=0;p<6;p++){const s=V3(0,0,0),g=W.grids.find(q=>q[0]==(p?'waterF':'water'));let n=0;const[,x0,z0,,st,nx,nz,of]=g;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*st;if(Math.floor((-26-x)/24)!=p&&p)continue;const k=(of+j*nx+i)*18;s.x+=W.pr[k]**2;s.y+=W.pr[k+1]**2;s.z+=W.pr[k+2]**2;n++}const m=5/65025*DIM/Math.max(n,1);PBR.push(s.multiplyScalar(m*1.25))}}
+ for(let k=0;k<6;k++){const p=LP.water.T(lpN('water')+k);U.uPb.value[k].copy(PBR[p]);U.uPk.value[k]=PDEP[p]}
+ if(zoneNow=='water'&&S&&S.y<-.05&&S.ride<0){const v=Math.min(1,Math.hypot(S.hx,S.hz)/3);RPL.a+=((.05+.24*v)-RPL.a)*Math.min(1,dt*3);RPL.t=tt}else RPL.a*=Math.max(0,1-dt*1.5);if(zoneNow=='water'&&S){const q=RP.value[5];q.x=S.x;q.y=S.z;q.z=RPL.a;q.w=.35}else{RP.value[5].z=.16;RP.value[5].w=.6}}
+const poolFloor=(x,z,y)=>{let f=-99;if(!inPool(x,z,y))return f;if(lpDz(x))z+=400;x=lpX('water',x);for(const b of near(x,z,.1))if(b[4]<=y+.4&&b[4]>f)f=b[4];return f};
+movedFx.push((zn,dx)=>{if(zn=='water')RP.value[5].x+=dx});
 /* ---------- you ---------- */
 const YP=[0xc99a7c,0x8e2622,0x34506e,0x741c1a,0xe9e2d2,0xd2601c,0x2c1a10,0xb9bcbd,0xa8584e,0x120c0a,0xe8e4dc,0x4a2c18];
 const youEyes=b=>{const p=you.material.uniforms.uPal.value,s=(i,h)=>p[i].set((h>>16)/255,(h>>8&255)/255,(h&255)/255);for(const i of[8,9,10,11])s(i,b?(i==8?0xb98c72:0xd8d0c4):YP[i])};

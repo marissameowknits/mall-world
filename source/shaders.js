@@ -36,7 +36,7 @@ vK=cir.rgb*cir.rgb*uEM;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 SH.fs=SH.head+`
-uniform sampler2D tNoise;uniform float uFine,uWr;uniform vec4 uCs[9];uniform int uCn;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform float uEM;
+uniform sampler2D tNoise;uniform float uFine,uWr,uCw;uniform vec4 uCs[9];uniform int uCn;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform float uEM;
 #ifdef TEXD
 uniform sampler2D tMap;
 #endif
@@ -67,7 +67,7 @@ uniform sampler2D tLm;
 uniform sampler2D tLk;
 #endif
 #endif
-#if defined(POOL)||defined(PUDDLE)
+#if defined(POOL)||defined(PUDDLE)||defined(CAUS)
 uniform sampler2D tWater;
 #endif
 #ifdef NLS
@@ -143,7 +143,11 @@ E+=vK.r*uF.x*vec3(.94,1.05,.9)+vK.g*uF.y*vec3(1.08,1.,.84)+vK.b*uF.z*vec3(.9,1.0
 #endif
 #endif
 #ifdef POOL
-vec2 p=vW.xz*.23;float ca=texture2D(tWater,p+uT*vec2(.021,.013)).b+texture2D(tWater,p*1.31-uT*vec2(.017,.02)).b;ca*=ca*.5;E*=(.75+ca*.9);al*=vec3(.5,.92,.98);
+vec2 p=vW.xz*.23;float ca=texture2D(tWater,p+uT*vec2(.021,.013)).b+texture2D(tWater,p*1.31-uT*vec2(.017,.02)).b;ca*=ca*.5;E*=(.75+ca*.9);al*=vec3(.62,.95,.98);
+#endif
+#ifdef CAUS
+/* light thrown up off the water: strongest just above it, faint on the ceiling */
+if(uPass<.5&&D<30.){float h=vW.y+.16;vec2 p=wa.y>.6?vW.xz:vec2(wa.x>wa.z?vW.z:vW.x,vW.y*.8);p*=.21;float ca=texture2D(tWater,p+uT*vec2(.013,.008)).b+texture2D(tWater,p*1.31-uT*vec2(.010,.013)).b;ca*=ca*.5;E*=1.+(ca*1.25-.42)*exp(-max(h,0.)*.75)*(1.-smoothstep(16.,30.,D))*uCw;}
 #endif
 #ifndef PID
 /* what the figures standing about keep the light from */
@@ -204,12 +208,20 @@ vec3 V=normalize(uCam-vW);float f=abs(dot(normalize(vN),V));c=c*2.4+vec3(1.)*pow
 gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7)*dk(vW.x),1.);}`;
 SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f*.8+vec3(.004,.007,.0068))/a,a);}`;
 /* water: clear when you look straight down, deeper in colour the further you look along it, with rings around whatever floats in it */
-SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec2 p=vW.xz;
+SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];
+#ifdef POOLS
+uniform vec3 uPb[6];uniform float uPk[6];/* how bright and how deep each room is */
+#endif
+void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec2 p=vW.xz;
 vec2 a=texture2D(tWater,p*.16-uFlow*uT*.16).xy*2.-1.,b=texture2D(tWater,p*.37-uFlow*uT*.3+vec2(uT*.02,.3)).xy*2.-1.,e=texture2D(tWater,p*.055-uFlow*uT*.05+vec2(.4,uT*.008)).xy*2.-1.;vec2 n=(a*.5+b*.34+e*.5)*.5;
 for(int i=0;i<7;i++){vec4 q=uRp[i];vec2 g=p-q.xy;float L=length(g);if(L<7.&&L>.05)n+=g/L*cos(L*12.-uT*6.)*q.z*exp(-abs(L-q.w)*1.15)*smoothstep(.2,.8,L);}
 n/=1.+D*.05;vec3 N=normalize(vec3(n.x,1.,n.y));float nv=clamp(dot(N,V),0.,1.),F=.025+.975*pow(1.-nv,5.);
 vec3 r=textureLod(tEnv,reflect(-V,N),1.).rgb;if(uRefl>.5&&abs(vW.y-uH)<.6){vec2 s=gl_FragCoord.xy/uRes+n*vec2(.07,.13)/(1.+D*.02),o=vec2(0.,.012+.05/(1.+D*.25));r=textureLod(tRefl,s,.6).rgb*.44+textureLod(tRefl,s+o,1.2).rgb*.28+textureLod(tRefl,s-o,1.2).rgb*.28;}
-float Tr=exp(-uClear*.7/max(V.y,.12)),al=clamp(1.-Tr*(1.-F),0.,1.);vec3 c=(uDeep*(1.-F)*(1.-Tr)+r*F*1.1)/max(al,.01);gl_FragColor=vec4(fogged(c,D),al);}`;
+float ck=1.;vec3 dc=uDeep;
+#ifdef POOLS
+{int k=int(clamp((-26.-vW.x)/24.,0.,5.99));ck=uPk[k];dc*=uPb[k];}
+#endif
+float Tr=exp(-uClear*ck*.7/max(V.y,.12)),al=clamp(1.-Tr*(1.-F),0.,1.);vec3 c=(dc*(1.-F)*(1.-Tr)+r*F*1.1)/max(al,.01);gl_FragColor=vec4(fogged(c,D)*dk(vW.x),al);}`;
 /* moving things, lit from the probe grid */
 SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform vec3 uTop,uSide,uBot;
 #include <common>
