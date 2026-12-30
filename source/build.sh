@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuilds the whole mall from code. SAMPLES sets light quality (48 is the finished look, 4 is a quick preview).
+# Rebuilds the whole mall from code. SAMPLES sets light quality (64 is the finished look, 4 is a quick preview).
 set -e
 cd "$(dirname "$0")"
 mkdir -p out tex site
@@ -12,11 +12,13 @@ python3 - <<'P'
 import base64,glob,gzip,json,shutil
 open('out/people.bin','wb').write(gzip.decompress(base64.b64decode(json.load(open('../data/people-data.json')))));shutil.copy('../data/people.json','out/people.json')
 for f in glob.glob('../tex/mn_*.jpg'):shutil.copy(f,'out/')
+# so are the portraits and the cinema film (see film/)
+shutil.copy('../tex/pics.jpg','tex/pics.jpg');shutil.copytree('../film','site/film',dirs_exist_ok=True)
 P
 cat w0_core.js w1_con.js w1b_store.js w2_dept.js w3_rest.js w6_wind.js w7_anchor.js w8_more.js w9_detail.js w10_dream.js w11_bright.js w12_rooms.js w13_market.js w5_dyn.js w4_out.js > world.js
 python3 build.py
 python3 prep.py
-./bake l /tmp/b.bin /tmp/light.bin "${SAMPLES:-48}"
+./bake l /tmp/b.bin /tmp/light.bin "${SAMPLES:-64}"
 python3 pack.py
 rm -f site/tex/lily.webp site/tex/worn.jpg site/tex/worn_n.jpg
 python3 glue.py

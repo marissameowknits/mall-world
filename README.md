@@ -1,6 +1,6 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court and in office hallways that never stop, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court, in white hallways that never stop, and in an office floor that repeats forever, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. Every ceiling is closed, and no window or painted sky shows whether it is day or night.
 
@@ -10,6 +10,15 @@ Nobody else is in the mall. Every so often a faint shadow darts along the very e
 - **Smaller stores:** the same thing happens inside, and one of them works the counter.
 - **Store windows:** walk past, look away, and look back. One of them has turned to you, and it may be standing right at the glass with its hands on it.
 - **Vesper's:** the old ones are chipped and worn. Some have lost a head or an arm, and some still stand under dust sheets.
+
+They also turn up outside the stores, under the same rules. They sit in the food court, in the cinema, at desks in the offices, on benches, and on the beach loungers, and one of them always has its head turned to you when you look back. One rides a swan. In the hallways and offices there is sometimes a figure standing far down the way you just looked, and it is gone the next time.
+
+A few more things go wrong on their own:
+
+- **The lights:** down in the hallways and up in the offices they go out one row at a time, from far away, coming toward you, and stop just short. Everywhere else the power fails for about two seconds now and then. When it is back, everyone near you has turned around.
+- **The mirrors:** most of them are honest. Some show somebody standing behind you, some show you without eyes, and a few show your back.
+- **The portraits:** about a quarter of the framed posters are paintings of people. They look away until you do.
+- **Cinema 8:** plays an original one-minute film made with the mall's own mannequins. When it ends, the screen shows the room you are standing in, and who is behind you.
 
 Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
 
@@ -32,10 +41,10 @@ Each one has two floors joined by escalators. The escalators in the three open s
 | --- | --- | --- |
 | Harlan Drug & Food | Beside Brightwell's, through the arch over the canal | A closed drugstore: half-empty aisles, coolers with a few lights still on, registers, one-hour photo, and a pharmacy counter with its shutter half down |
 | Dunmore Furniture | Across the canal from the drugstore | A closed furniture store with sofas and tables under dust sheets, bare mattresses, a wall of lamps, and a credit desk |
-| Offices | Upstairs | Eighty cubicles, some screens still on, a glass meeting room, a break room, and a wall of mail cubbies |
-| Hallways | Downstairs | Empty office hallways that never end: closed doors, turns, crossings, and whole floors that somebody moved out of. The way back is always shorter than the way in |
+| Offices | Upstairs | A low yellow office floor that never ends. Rows of identical cubicles with nothing on the desks and every screen the same, then the same floor again with only the marks where the cubicles stood |
+| Hallways | Downstairs | Bright white corridors with a low ceiling and no signs, laid out like a maze: turns, dead ends, crossings that lead back to themselves, and one huge room with a green carpet and four desks. The way back is always shorter than the way in |
 | Food Court | Downstairs | Repeats forever, with different food stands each time around |
-| Cinema 8, Water Park, Indoor Beach | Around the main hall | A film of you, slides and a pool, and a boardwalk in front of a painted wall |
+| Cinema 8, Water Park, Indoor Beach | Around the main hall | A film that you should not watch alone, slides and a pool, and a boardwalk in front of a painted wall |
 
 The swans make a full circle. They leave the booth by Vesper's, cross the main hall, pass between the drugstore and the furniture store, go under a plastic curtain into a dark stockroom, and come out at the booth again. You can hop on or off anywhere.
 
@@ -68,7 +77,7 @@ The page has to be served this way. A double click on `index.html` will not load
 
 ## Accessibility
 
-The game has no sound, so nothing is missed without it. Flicker is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on.
+The game has no sound, so nothing is missed without it. Flicker is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on. Reduce Motion also turns off the power failures and the lights that go out one by one. The cinema film has no sound and no words. It does have short bright flashes, about one a second at most, in its portrait scene.
 
 ## What is inside
 
@@ -77,6 +86,7 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 | `index.html`, `game.js`, `shaders.js`, `people.js` | The game and its renderer, built on three.js r159 (loaded from jsDelivr) |
 | `data/` | The mall model, its baked light, your skater, the mannequins, and the shadow figure |
 | `tex/` | Surface textures, light maps, signs, product packaging, and the folds and creases of the mannequins' clothes |
+| `film/` | The cinema film, as MP4 and WebM |
 | `source/` | The scripts that build everything above |
 
 The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, toy store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
@@ -92,9 +102,10 @@ The light in the mall is worked out ahead of time by a path tracer and saved, wh
 - Highlights and surface grain that follow the nearest lamps
 - Wear and dust that break up flat colors
 - Film-style contrast and color, and a slow adjustment to light and dark, the way eyes do it
-- Smoother edges on a computer
+- Soft shadows under the figures nearest to you
+- Smoother, sharper edges
 
-A phone gets a lighter version of the same steps. The lowest quality setting leaves out contact shading, haze, and highlights.
+A phone gets a lighter version of the same steps. If the game runs with time to spare for a few seconds, it raises the sharpness by itself, and it goes back down if that turns out to be too much. The lowest quality setting leaves out contact shading, haze, and highlights.
 
 ## Adjust
 
@@ -113,4 +124,4 @@ npm install
 bash build.sh
 ```
 
-`build.sh` draws the textures, builds the mall, traces the light (about fifteen minutes on two cores), and writes the finished site to `source/site/`.
+`build.sh` draws the textures, builds the mall, traces the light (about half an hour on two cores), and writes the finished site to `source/site/`.

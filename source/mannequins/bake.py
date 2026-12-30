@@ -36,7 +36,7 @@ for p in P:
     n0+=len(F);n1+=keep.sum();F=F[keep];u,i=np.unique(F,return_inverse=True);p['lo']=(V[u],i.reshape(-1,3))
 P=[p for p in P if len(p['lo'][1])];print(name,'tris',n0,'->',n1,'time',round(time.time()-t0),flush=True)
 # texture layout: faces and hands get more room than hems
-SC=dict(skin=1,eye=1.7,cloth=1,patch=1.1,stand=.4,shoe=1.0,cap=.5,collar=1.15,belt=1,metal=.8,tie=1.2,cord=.8,button=1.1,pleat=.95)
+SC=dict(skin=1,eye=1.7,cloth=1,patch=1.1,stand=.4,shoe=1.0,cap=.5,collar=1.15,belt=1,metal=.8,tie=1.2,cord=.8,hair=1.25,face=2.2,button=1.1,pleat=.95)
 at=xatlas.Atlas()
 for p in P:
     V,F=p['lo'];s=SC.get(p['kind'],1);S=np.full(len(V),s,float)
@@ -87,7 +87,7 @@ R=np.zeros((SZ,SZ,3),np.float32);R[...,:2]=.5;R[...,2]=1;M=np.zeros((SZ,SZ),bool
 for p in P:
     V,F=p['lo'];# normals of the light mesh: averaged over the detailed one so that shading is right without the texture as well
     hv,hf=p['hi'];Nh=vnorm(hv,hf);Nl=vnorm(V,F)
-    if p['kind'] not in('patch','collar','button','belt','metal','stand','cap','tie'):d,i=cKDTree(hv).query(V,k=6);w=1/(d+.002);Q=(Nh[i]*w[...,None]).sum(1);Q/=np.maximum(np.linalg.norm(Q,axis=1,keepdims=True),1e-9);Nl=np.where(((Q*Nl).sum(1)>.5)[:,None],Q,Nl)
+    if p['kind'] not in('patch','collar','button','belt','metal','stand','cap','tie','face'):d,i=cKDTree(hv).query(V,k=6);w=1/(d+.002);Q=(Nh[i]*w[...,None]).sum(1);Q/=np.maximum(np.linalg.norm(Q,axis=1,keepdims=True),1e-9);Nl=np.where(((Q*Nl).sum(1)>.5)[:,None],Q,Nl)
     p['N']=Nl;uv=p['luv']*SZ
     for t in range(len(F)):
         a,b_,c=uv[t];x0,y0=np.floor(np.min(uv[t],0)-1.2).astype(int);x1,y1=np.ceil(np.max(uv[t],0)+1.2).astype(int);x0,y0=max(x0,0),max(y0,0);x1,y1=min(x1,SZ-1),min(y1,SZ-1);X,Y=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5);d=(b_[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b_[1]-a[1])
@@ -115,7 +115,7 @@ def pat(p,Q,c):
         if p['c']==1 or p['c']==3:
             for S,q in(('L',1),('R',-1)):
                 a,e,w=JA['s'+S],JA['e'+S],JA['w'+S];m=(q*ck[:,0]>JA['sL'][0]+.02)&(ck[:,1]>JA['wL'][1]-.12);ax=(w-a)/np.linalg.norm(w-a);u=np.cross(ax,[0,0,1.]);u/=np.linalg.norm(u);v=np.cross(ax,u);r=Q-a;K=np.stack([r@u,0*r[...,0],r@v],-1);out[m]=np.stack([wrap(K,0,0,.062),r@ax],-1)[m]
-        if p['c']==2 and name in('hoodie','jacket'):
+        if p['c']==2 and name in('hoodie','jacket','you'):
             for q in(1,-1):m=q*ck[:,0]>0;K=Q.copy();out[m]=np.stack([wrap(K,q*J['kL'][0],0,.088)+q*.4,Q[...,1]],-1)[m]
     else:out=np.stack([Q[...,0],Q[...,1]],-1)
     return out
@@ -133,7 +133,7 @@ res={}
 for p in P:p['V_'],p['F_'],p['uv_'],p['N_']=*p['lo'],p['luv'],p['N']
 res[0]=finish(P)
 # still lighter ones for further away, keeping the same picture
-for L,target in((1,3300),(2,950)):
+for L,target in(() if name=='you' else((1,3300),(2,950))):
     tot=sum(len(p['lo'][1]) for p in P);Q=[]
     for p in P:
         V,F=p['lo'];n=len(F)*target/tot

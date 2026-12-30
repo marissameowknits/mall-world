@@ -208,10 +208,10 @@ def buckle(f,tr,y,h,w):
     for a,b in zip(q[:-1],q[1:]):
         for k in np.linspace(0,1,7)[:-1]:p.append(np.array(a)*(1-k)+np.array(b)*k)
     p=np.array(p+[p[0]]);f.add(*tube(np.column_stack([p[:,0],y+p[:,1],[z(x) for x in p[:,0]]]),.0024,6),7,'metal',tris=280);f.add(*tube([[-w,y,z(-w)+.001],[w*.95,y,z(w)+.0025]],.0019,6),7,'metal',tris=60)
-def hoodie():
-    f=Fig('hoodie','m');J=f.J;B=f.B;V,F=f.drape('hoodie',1,4300,clean=2);hem=V[:,1].min();ln=[J['w'+S] for S in'LR'];nd=[unit(J['w'+S]-J['e'+S]) for S in'LR']
+def hoodie(n_='hoodie',sex='m',top='hoodie',bot='jeans',you=0):
+    f=Fig(n_,sex);J=f.J;B=f.B;V,F=f.drape(top,1,4300,clean=2);hem=V[:,1].min();ln=[J['w'+S] for S in'LR'];nd=[unit(J['w'+S]-J['e'+S]) for S in'LR']
     f.P[-1]['idf']=(hem+.062,.24,-.066,ln,nd)
-    fr=Front(V,F);y0=hem+.075;h=.165;f.add(*patch(fr,[(-.135,y0),(-.135,y0+.045),(-.095,y0+h)],[(.135,y0),(.135,y0+.045),(.095,y0+h)],26,34,.004,.004),1,'patch',tris=420)
+    fr=Front(V,F);y0=hem+.075;h=.165;pw=.84 if you else 1;f.add(*patch(fr,[(-.135*pw,y0),(-.135*pw,y0+.045),(-.095*pw,y0+h)],[(.135*pw,y0),(.135*pw,y0+.045),(.095*pw,y0+h)],26,34,.004,.004),1,'patch',tris=420)
     v,g=f.G.shell(f.R-.012);r=np.hypot(v[:,0],v[:,2]-J['neck'][2]);v,g=clip(v,g,np.maximum(np.maximum(v[:,1]-J['neck'][1]+.0,J['neck'][1]-.15-v[:,1]),r-.155));v,g=biggest(v,g);f.add(v,g,1,'cloth',tris=420)
     # hood lying on the back
     G=f.G;x,y,z=[G.P[...,i] for i in range(3)];n=J['neck'];lx=np.abs(x);path=bez([[0,n[1]-.066,n[2]+.098],[.052,n[1]-.036,n[2]+.082],[.098,n[1]+.004,n[2]+.012],[.076,n[1]+.024,n[2]-.066],[0,n[1]+.022,n[2]-.104]],40);rr=np.interp(np.linspace(0,1,40),[0,.2,.5,.8,1],[.016,.021,.028,.036,.040])
@@ -220,10 +220,56 @@ def hoodie():
     v,g=G.shell(d);v,g=biggest(v,g);f.add(v,g,1,'cloth',tris=1500,d=0)
     for q in(-1,1):
         x0=q*.03;y1=n[1]-.075;p=[[x0,y1],[x0+q*.004,y1-.05],[x0+q*.001,y1-.11],[x0+q*.006,y1-.185-.02*q]];p=np.array(p);t=np.linspace(0,1,22);xy=np.stack([np.interp(t,np.linspace(0,1,4),p[:,0]),np.interp(t,np.linspace(0,1,4),p[:,1])],1);P,N=fr.at(xy,.0045);P[0:2,2]+=.012;f.add(*tube(smooth_line(P),.0028,7),7,'cord',tris=220);f.add(*tube([P[-1]+[0,.006,.001],P[-1]-[0,.02,-.001]],.0036,8),7,'metal',tris=50)
-    V2,F2=f.drape('jeans',2,3000,clean=1);seams(f,V2,F2)
-    f.skin(lambda c:(c[:,1]>n[1]-.09)&(np.abs(c[:,0])<.16)|hands_(c,J,.035),[neckp(J,.03)]+wrists(J,-.012),4300)
+    V2,F2=f.drape(bot,2,3000,clean=1);seams(f,V2,F2)
+    f.skin(lambda c:(c[:,1]>n[1]-.09)&(np.abs(c[:,0])<.16)|hands_(c,J,.035),([] if you else [neckp(J,.03)]+wrists(J,-.012)),4300)
+    if you:
+        for V,F,c in shoes.make(B,'skate'):f.add(V,F,c,'shoe',tris={4:760,6:260}.get(c,60) if len(F)>900 else 190 if c==5 else 64)
+        for p in f.P:
+            if p['kind']=='eye':p['c']=10
+        face(f);hair(f);save(f);return
     for V,F,c in shoes.make(B,'sneaker'):f.add(V,F,c,'shoe',tris={4:560,7:230}[c] if len(F)>900 else 60)
     [f.add(*q,6,'stand') for q in stand(B)[:1]];head2(f);save(f)
+def you():hoodie('you','f','yhoodie','yjeans',1)
+def face(f):
+    """lips, brows, lashes and eyes, as thin layers over the skin"""
+    B=f.B;V,F=B.V,B.Fs;c=V[F].mean(1);F=F[(c[:,2]>.08)&(c[:,1]>1.585)&(c[:,1]<1.72)&(np.abs(c[:,0])<.062)];u,i=np.unique(F,return_inverse=True);V,F=V[u],i.reshape(-1,3);V,F=loop(V,F,2);N=vnorm(V,F)
+    def lay(s,c,off,n,only=None):
+        g=smooth(s,F,1,.3);v,k=clip(V+N*off,F,g);d=cKDTree(V);
+        if len(k):f.add(v,k,c,'face',1,tris=n)
+    x,y,z=V.T;ax=np.abs(x)
+    # lips: a bow above, a curve below, and nothing inside the mouth
+    t=np.clip(ax/.0268,0,1);mid=1.6142-.0016*t**2;up=mid+(.0098-.0026*np.exp(-(ax/.0035)**2))*(1-t**2.0)**.8;dn=mid-.0122*(1-t**2.2)**.8;lay(np.where(t<1,np.maximum(y-up,dn-y),.01)+np.where(z<.1395,.01,0),8,.0003,240)
+    # brows
+    q=(ax-.0125)/.0385;yb=1.6985+.0040*np.sin(np.clip(q,0,1)*2.0)-.0036*np.clip(q,0,1)**3;th=np.interp(q,[0,.12,.6,1],[.0020,.0034,.0026,.0007]);lay(np.maximum(np.abs(y-yb)-th+.0004*np.sin(ax*1900+y*900),np.maximum(-q,q-1)*.03),6,.0006,220)
+    # lashes: a dark line along the upper lid
+    ex=(ax-.0309)/.0152;yl=1.6803+.0068*np.sqrt(np.clip(1-ex**2,0,1))+.0012*np.clip(ex,0,1);lay(np.where((np.abs(ex)<1.12),np.maximum(y-yl-.0016,yl-.0016-y),.01)+np.where(z<.105,.01,0),9,.0007,150)
+    for q in(-1,1):
+        e=B.V[B.eye];e=e[e[:,0]*q>0];ce=e.mean(0);r=np.linalg.norm(e-ce,axis=1).max();ce=ce+[0,0,0]
+        for R,c,o in((.0061,11,.00015),(.0027,9,.0003)):
+            n=22;a=np.arange(n)/n*2*np.pi;P=[[0,0,r+o]];K=[]
+            for k in(.5,1):P+=[[R*k*np.cos(b),R*k*np.sin(b),np.sqrt((r+o)**2-(R*k)**2)] for b in a]
+            for k in range(n):p,m=1+k,1+(k+1)%n;K+=[[0,p,m],[p,p+n,m+n],[p,m+n,m]]
+            f.add(np.array(P)+ce+[-q*.0004,-.0004,0],np.array(K),c,'face',1,tris=70)
+def hair(f):
+    """pulled back into a ponytail"""
+    B=f.B;st=.0036;G=Grid((-.13,1.44,-.25),(.13,1.86,.17),st);V,F=B.V,B.Fs;c=V[F].mean(1);D=G.field(V,F,1.);x,y,z=[G.P[...,i] for i in range(3)];ax=np.abs(x)
+    tie=np.array([0,1.742,-.048]);d=np.stack([x,y,z],-1)-tie
+    # which way each strand runs: every one ends at the tie
+    ph=np.arctan2(x,np.maximum(y-1.60,-9)*1.);el=np.arctan2(d[...,2],np.hypot(d[...,0],d[...,1]));an=np.arctan2(d[...,0],d[...,1]);r=np.linalg.norm(d,axis=-1)
+    t=.0085+.010*np.clip((y-1.70)/.08,0,1)+.004*np.clip((-.02-z)/.06,0,1);st_=np.sin(an*58+3*np.sin(an*9))*.00085+np.sin(an*131+r*16)*.00045
+    # the hairline: across the forehead, down past the temples, behind the ears, round the back of the neck
+    line=1.757-.10*np.clip((ax-.032)/.052,0,1)**1.7;front=np.where(z>.012,line-y,-1.)
+    ear=np.maximum(np.maximum(1.683-y,z+.004)*1.,-.1);back=np.maximum(1.603+.020*(1-np.clip(ax/.05,0,1))*0-y+.0,0*y-1)
+    side=np.where(z<=.012,np.maximum(1.686-(.012-z)*2.3,1.598)-y,-1);m=np.maximum(front,side);m=gaussian_filter(m,1.6)
+    # it lies flat where it starts and gets fuller behind
+    m=np.maximum(m,.0265-np.sqrt((ax-.080)**2+(y-1.650)**2*.62+(z-.022)**2));m=m+.0014*np.sin(an*47)+.0007*np.sin(an*101+1);te=t*np.clip(-m/.034,0,1)**.62;h=D-te-st_*np.clip(r/.05,0,1)*np.clip(te/.008,0,1)
+    # the tail
+    p=bez([[0,1.742,-.038],[.002,1.753,-.090],[.004,1.718,-.128],[.006,1.635,-.136],[.004,1.555,-.128],[.012,1.480,-.128]],60);kd=cKDTree(p);q=np.stack([x,y,z],-1);dd,i=kd.query(q);T=np.gradient(p,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);s=i/59.;rr=np.interp(s,[0,.10,.16,.34,.6,.85,1],[.026,.021,.018,.030,.029,.018,.003]);U=np.cross(T,[1,0,0]);U/=np.linalg.norm(U,axis=1,keepdims=True);v=q-p[i];a=np.arctan2(v[...,0],(v*U[i]).sum(-1));tail=dd-rr-np.sin(a*9+s*5)*.0016*np.clip(s*6,0,1)-np.sin(a*23-s*7)*.0008-.0025*np.sin(s*16+a)*s
+    band_=np.maximum(np.linalg.norm((q-p[8])-((q-p[8])@T[8])[...,None]*T[8],axis=-1)-.0262,np.abs((q-p[8])@T[8])-.0066)
+    h=smin(h,tail,.010);h=np.maximum(h,-(D-.0008));v_,g=G.shell(gaussian_filter(h,.55));v_,g=biggest(v_,g);f.add(v_,g,6,'hair',1,uv=np.stack([np.arctan2(v_[:,0]-0,np.hypot(v_[:,1]-tie[1],v_[:,2]-tie[2])*np.sign(v_[:,1]-tie[1]+.0001))*.12,np.linalg.norm(v_-tie,axis=1),v_[:,2]*0],1),tris=2300);v_,g=G.shell(gaussian_filter(band_,.8));f.add(v_,g,1,'hair',1,tris=150)
+    # a few loose strands by the ears
+    for q_ in(-1,1):
+        for k,(o,l) in enumerate(((0,.075),(.006,.052))):P=np.array([[q_*(.0705-o*.3),1.712,.052+o],[q_*(.0775-o*.2),1.682,.054+o],[q_*(.0765+o*.2),1.712-l,.050+o*1.4]]);b=bez(P,12);f.add(*tube(b,np.interp(np.linspace(0,1,12),[0,.5,1],[.0016,.0013,.0004]),5),6,'hair',1,tris=70)
 def smooth_line(P,n=3):
     P=np.array(P,float)
     for _ in range(n):P[1:-1]=P[1:-1]*.5+(P[:-2]+P[2:])*.25
@@ -304,6 +350,6 @@ def coat():
 def sheet(n='sheet'):
     f=Fig(n,'f');J=f.J;V,F=f.drape(n,1,5200,(.002,.01),clean=2);w=f.P[-1]['w'];w[:]=0;t=np.clip((f.P[-1]['V'][:,1]-J['neck'][1]-.02)/.06,0,1);w[:,2]=t;w[:,1]=1-t
     f.skin(lambda c:c[:,1]<.42,[],1500);[f.add(*q,6,'stand') for q in stand(f.B)];save(f)
-ALL=dict(mann0=mann0,mann1=dress,hoodie=hoodie,jacket=suit,dress=sweater,coat=coat,sheet=sheet,sheet2=lambda:sheet('sheet2'))
+ALL=dict(you=you,mann0=mann0,mann1=dress,hoodie=hoodie,jacket=suit,dress=sweater,coat=coat,sheet=sheet,sheet2=lambda:sheet('sheet2'))
 if __name__=='__main__':
     for n in sys.argv[1:]:ALL[n]()

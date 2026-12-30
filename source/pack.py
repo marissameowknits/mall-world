@@ -22,7 +22,7 @@ def order(P,I):
     lo=np.full((c,3),1e9);hi=np.full((c,3),-1e9);np.minimum.at(lo,lv,P);np.maximum.at(hi,lv,P);e=np.sort(hi-lo,axis=1);D=np.sqrt(np.linalg.norm(e,axis=1)*np.maximum(e[:,1],.004));D=np.maximum(D,np.linalg.norm(e,axis=1)*.3)
     b=np.digitize(D,CUT)[lv[I[:,0]]];o=np.argsort(-b,kind='stable');I=I[o];cnt=[int((b>=j).sum())*3 for j in(1,2,3)]
     f=I.ravel();_,first=np.unique(f,return_index=True);vo=f[np.sort(first)];back=np.full(n,-1,np.int64);back[vo]=np.arange(len(vo));return vo,back[f],cnt
-TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood ptile cpt vct oldvct slat loop art prod artem frond willow ivy fern'.split())
+TEXD=set('maple worn parq peel stone brick tile pool cosmic carpet stripe lino lock plat metro sand plank ceil wall terr grass wood ptile cpt ocpt ofab vct oldvct slat loop art prod artem frond willow ivy fern'.split())
 out=[];pages=[p for p in pk['pages']];PH={}
 def emit(z,m,s,P,Nn,Rg,C,Mt,I,L=None,K=None,U=None,LU=None,pg=-1,raw_=0):
     cut=None

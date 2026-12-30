@@ -38,7 +38,7 @@ print('view points',len(pts),'tris',nt)
 Pr=[];G=[]
 def grid(z,x0,z0,x1,z1,y,st=3.):
     nx=int((x1-x0)/st)+1;nz=int((z1-z0)/st)+1;G.append([z,x0,z0,y,st,nx,nz,len(Pr)]);[Pr.append([x0+i*st,y,z0+j*st,ZK.index(z)]) for j in range(nz) for i in range(nx)]
-grid('con',-13,-59,14,61,1.);grid('con',-13,-59,14,61,7.);grid('dept',-25,-99,26,-60,1.);grid('dept',-25,-99,26,-60,6.8);grid('food',27,-24,75,13,1.);grid('river',-4,61,41,141,1.);grid('cine',27,-25,66,14,7.6);grid('water',-65,-29,-26,14,1.);grid('office',-65,19,-26,54,7);grid('halls',27,19,145,54,1.,2.);grid('beach',27,19,66,54,7.2)
+grid('con',-13,-59,14,61,1.);grid('con',-13,-59,14,61,7.);grid('dept',-25,-99,26,-60,1.);grid('dept',-25,-99,26,-60,6.8);grid('food',27,-24,75,13,1.);grid('river',-4,61,41,141,1.);grid('cine',27,-25,66,14,7.6);grid('water',-65,-29,-26,14,1.);grid('office',-85,19,-26,54,7);grid('halls',27,19,145,54,1.,2.);grid('beach',27,19,66,54,7.2)
 for z in('hollis','weldon','bright'):
     b=d['Z'][z]['b'];[grid(z,b[0]+1,b[1]+1,b[2],b[3],y) for y in(1.,7.)]
 grid('wind',-122,-92,-6,106,1.2,3.)
@@ -59,7 +59,7 @@ np.save('/tmp/tvis.npy',vis)
 PG=2048;pages=[]
 def dens(q):
     z,m,n=q[1],q[0],q[6]
-    d_={'con':8.6,'dept':8,'food':8,'river':8,'office':8,'halls':8,'cine':5,'hollis':9,'weldon':9,'bright':9}.get(z,5)
+    d_={'con':8.6,'dept':8,'food':8,'river':8,'office':6.5,'halls':10,'cine':5,'hollis':9,'weldon':9,'bright':9}.get(z,5)
     if n[1]>.5 and m in('maple','parq','carpet','worn') and z not in('hollis','weldon','bright'):d_*=1.25
     if n[1]<-.5:d_*=.7
     if z=='con' and q[3][1]>15:d_*=.5

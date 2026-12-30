@@ -2,10 +2,10 @@
 const T=THREE;let _s=20261226;const R=()=>{_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rr=(a,b)=>a+R()*(b-a),PI=Math.PI,HP=PI/2;
 /* metres per texture tile */
-const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,ptile:1.6,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
+const TS={maple:3,worn:4,parq:2,peel:7,stone:2,brick:2,tile:1,pool:1,cosmic:4,carpet:2,stripe:1.4,lino:2.44,wood:1.2,cpt:4.88,ocpt:2.4,ofab:.5,ptile:1.6,vct:2.44,oldvct:2.44,slat:1.22,loop:1,lock:1.5,plat:2,metro:1.6,sand:4,plank:2,ceil:2.44,wall:3,terr:2,grass:4};
 const Z={
  con:{b:[-26,-60,26,60],y:0,amb:[.2,.18,.17]},dept:{b:[-26,-100,26,-60],y:0,amb:[.2,.2,.23]},food:{b:[26,-26,122,14],y:0,amb:[.38,.3,.26]},river:{b:[-4.9,60,42,142],y:0,amb:[.1,.1,.105]},
- cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},office:{b:[-66,18,-26,54],y:6,amb:[.2,.2,.19]},halls:{b:[26,18,146,54],y:0,amb:[.16,.155,.14]},beach:{b:[26,18,66,54],y:6,amb:[.42,.4,.36]},wind:{b:[-135,-110,-4.9,130],y:0,amb:[.05,.045,.045]},
+ cine:{b:[26,-26,66,14],y:6,amb:[.3,.22,.32]},water:{b:[-66,-30,-26,14],y:0,amb:[.4,.5,.52]},office:{b:[-86,18,-26,54],y:6,amb:[.2,.2,.19]},halls:{b:[26,18,146,54],y:0,amb:[.16,.155,.14]},beach:{b:[26,18,66,54],y:6,amb:[.42,.4,.36]},wind:{b:[-135,-110,-4.9,130],y:0,amb:[.05,.045,.045]},
  hollis:{b:[-50.63,102.98,-9.83,136.98],y:0,amb:[.16,.14,.11]},weldon:{b:[-147.1,-16.67,-113.1,24.13],y:0,amb:[.14,.145,.16]},bright:{b:[-19.45,259.4,21.35,298],y:0,amb:[.16,.145,.12]}},ZK=Object.keys(Z);
 let cur='con';const quads=[],mesh={},solids=[],lamps=[],conv=[],lifts=[],art=[],spots={ladies:[]},par=z=>z.replace(/F$/,'');
 const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -17,17 +17,17 @@ const solid=(a,b,c,d,e,f)=>{const q=[Math.min(a,d),b,Math.min(c,f),Math.max(a,d)
 art.push=o=>{if(XF){o.P=xfp(o.P);o.A=xfn(o.A);o.B=xfn(o.B);o.n=xfn(o.n)}return Array.prototype.push.call(art,o)};
 /* the two open department stores are cut up by storey, and small things also by which ninth of the floor they stand on */
 let AUP=null;const acell=(x,w)=>{const p=XF?xfp([x,0,w]):[x,0,w],b=Z[cur].b,f=(v,a,c)=>Math.max(0,Math.min(2,Math.floor((v-a)/(c-a)*3)));return f(p[0],b[0],b[2])*3+f(p[2],b[1],b[3])};
-const seg=(z,x,w)=>AUP!==null?10+AUP:z=='wind'?WSEG:z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):z=='halls'?Math.min(4,Math.max(0,Math.floor((x-26)/24))):0;
+const seg=(z,x,w)=>AUP!==null?10+AUP:z=='wind'?WSEG:z=='con'?Math.min(4,Math.max(0,Math.floor((w+60)/24))):z=='food'?Math.min(3,Math.max(0,Math.floor((x-26)/24))):z=='halls'?Math.min(4,Math.max(0,Math.floor((x-26)/24))):z=='office'?Math.min(2,Math.max(0,Math.floor((-26-x)/20))):0;
 const METAL=new Set([0xd9a441,0xf3cf7a,0xd8d8d8,0x9a9a94,0xb8bcb8,0xc4c8c4,0xd8dcd8,0x8a9290,0x8a9090,0x6a7070,0x999999,0xa8843e,0xb0b0b0]);
 let force=null;/* [rough,metal] override */
 const fin=(m,t)=>force||(m=='solid'?(METAL.has(t)?[.27,1]:t<0x303840?[.36,0]:[.46,0]):[.5,0]);
-const seg2=(z,x,w)=>INT!==null?INT:AUP!==null?2600+AUP+2*acell(x,w):seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:AUP!==null?2800+AUP+2*acell(x,w):1000+(z=='wind'?WSEG:z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):z=='halls'?Math.min(9,Math.max(0,Math.floor((x-26)/12)))*2+(w>30?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
+const seg2=(z,x,w)=>INT!==null?INT:AUP!==null?2600+AUP+2*acell(x,w):seg(z,x,w),dseg=(z,x,y,w)=>INT!==null?INT:AUP!==null?2800+AUP+2*acell(x,w):1000+(z=='wind'?WSEG:z=='con'?Math.min(9,Math.max(0,Math.floor((w+60)/12)))*4+(x>0?2:0)+(y>=5.9?1:0):z=='food'?Math.min(7,Math.max(0,Math.floor((x-26)/12)))*2+(w>-6?1:0):z=='halls'?Math.min(9,Math.max(0,Math.floor((x-26)/12)))*2+(w>30?1:0):z=='office'?Math.min(2,Math.max(0,Math.floor((-26-x)/20)))*4+(w>36?1:0):Math.floor((x+80)/20)*10+Math.floor((w+110)/20));
 const EMI={glow:1,neon:1,sky:1};
 const batch=(z,m,s)=>{const k=z+'|'+m+'|'+s;return mesh[k]||(mesh[k]={z,m,s,p:[],n:[],u:[],c:[],q:[],i:[]})};
 const mm=m=>m=='floor'?'maple':m=='plain'?'solid':m;
 function vert(b,p,n,u,c,q){if(XF){p=xfp(p);n=xfn(n)}if(GK&&b.m=='glow'){const k=GK(p[0],p[1],p[2]);c=c.map(v=>v*k)}b.p.push(p[0],p[1],p[2]);b.n.push(n[0],n[1],n[2]);b.u.push(u[0],u[1]);b.c.push(c[0],c[1],c[2]);b.q.push(q[0],q[1])}
 /* one flat rectangle: P + a*A + b*B, a,b in 0..1; big ones get a light map, small ones light per corner */
-function rect(m,P,A,B,n,uv,t,o={}){m=mm(m);const z=par(o.g||cur),la=Math.hypot(...A),lb=Math.hypot(...B),c=[P[0]+(A[0]+B[0])/2,P[1]+(A[1]+B[1])/2,P[2]+(A[2]+B[2])/2],s=o.s!==undefined?o.s:seg(z,c[0],c[2]),q=fin(m,t);if(la<1e-4||lb<1e-4)return;
+function rect(m,P,A,B,n,uv,t,o={}){m=mm(m);const z=par(o.g||cur),la=Math.hypot(...A),lb=Math.hypot(...B),c=[P[0]+(A[0]+B[0])/2,P[1]+(A[1]+B[1])/2,P[2]+(A[2]+B[2])/2],s=o.s!==undefined?o.s:seg(z,c[0],c[2]),q=o.f||fin(m,t);if(la<1e-4||lb<1e-4)return;
  if(!EMI[m]&&m!='glass'&&la>.55&&lb>.55&&la*lb>1.2&&!o.v&&z!='wind'){if(XF){P=xfp(P);A=xfn(A);B=xfn(B);n=xfn(n)}quads.push({m,z,s,P,A,B,n,la,lb,uv:[uv(0,0),uv(1,0),uv(0,1)],c:hex(t),q});return}
  const k=EMI[m]||m=='glass'?(GK?1.2:40):z=='wind'?(INT!==null?.6:1.1):1.6,na=Math.max(1,Math.ceil(la/k)),nb=Math.max(1,Math.ceil(lb/k)),b=batch(z,m,o.s===undefined&&INT!==null?INT:s),st=b.p.length/3,col=hex(t);
  for(let i=0;i<=na;i++)for(let j=0;j<=nb;j++){const a=i/na,d=j/nb;vert(b,[P[0]+A[0]*a+B[0]*d,P[1]+A[1]*a+B[1]*d,P[2]+A[2]*a+B[2]*d],n,uv(a,d),col,q)}

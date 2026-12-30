@@ -33,6 +33,24 @@ def make(B,kind):
         if kind=='dress':
             for k in range(4):
                 zz=A[2]+.05+k*.011;yy=.086-k*.0085;p=[np.array([A[0]+.004-.016,yy-.003,zz]),np.array([A[0]+.004,yy+.012,zz+.003]),np.array([A[0]+.004+.016,yy-.003,zz])];out.append((*tube(snap(G,up0,p,.0008),.0018,5),5))
+    elif kind=='skate':
+        """a high roller skate: padded boot with laces up the front, a metal plate and four wheels. the floor is .074 below the sole"""
+        up=D-.0085;up=smin(up,G.cone((A[0]+.005,.048,zf-.072),(A[0]+.012,.034,zf-.012),.041,.032,(1.12,.92,1)),.03);up=smin(up,G.cone(A+[0,.02,-.006],A+[-.001,.085,-.008],.047,.050),.03);up=smin(up,G.cone((A[0]-.001,.10,A[2]+.062),(A[0]-.002,.205,A[2]+.040),.030,.031,(1.1,1,.5)),.022);up0=up.copy()
+        top=.178+.034*np.clip((z-A[2]-.02)/.04,0,1)-.010*np.exp(-((z-A[2]-.012)/.022)**2);n=.0016*np.sin(y*170)*np.clip((y-.14)/.02,0,1)*np.clip((A[2]+.02-z)/.02,0,1);up=np.maximum(up-n,y-top);up=np.maximum(up,.010-y);up=np.maximum(up,-(np.maximum(D-.003,.12-y)))
+        V,F=G.shell(up);out.append((V,F,4));fp=print_of(up);so=np.maximum(np.maximum(fp-.0025,y-.014),-y);so=np.minimum(so,np.maximum(np.maximum(fp-.001,y-.026),np.maximum(-y,z-A[2]-.018)));V,F=G.shell(gaussian_filter(so,.7));out.append((V,F,6))
+        for k in range(8):
+            t=k/7.;zz=A[2]+.128-.080*min(t*1.7,1)-.012*max(t-.59,0);yy=.074+.036*min(t*1.7,1)+.150*max(t-.55,0)
+            for q in(-1,1):
+                p=[np.array([A[0]+.004+q*.021,yy-.004,zz]),np.array([A[0]+.003,yy+.010,zz+.007]),np.array([A[0]+.004-q*.021,yy+.004,zz+.004])];out.append((*tube(snap(G,up0,p,.0015),.0027,6),3))
+        ax=A[0]+.006;zh=A[2]-.012;zt=zf-.082
+        def bx(x0,y0,z0,x1,y1,z1,c,b=.004):
+            P=np.array([[i,j,k] for i in(x0,x1) for j in(y0,y1) for k in(z0,z1)],float);Q=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];out.append((P,np.array([t for q in Q for t in((q[0],q[1],q[2]),(q[0],q[2],q[3]))]),c))
+        bx(ax-.021,-.010,zb+.022,ax+.021,0,zf-.03,7);bx(ax-.013,-.022,zh+.012,ax+.013,-.010,zt-.012,7)
+        for zz in(zh,zt):
+            bx(ax-.012,-.040,zz-.012,ax+.012,-.010,zz+.012,7);out.append((*tube([[ax-.062,-.043,zz],[ax+.062,-.043,zz]],.0042,8),7))
+            for q in(-1,1):
+                xs=np.array([0,.0015,.0045,.027,.030,.0315]);rr=np.array([.012,.0265,.031,.031,.0265,.010]);out.append((*tube(np.column_stack([ax+q*(.026+xs),np.full(6,-.043),np.full(6,zz)]),rr,22),5));out.append((*tube([[ax+q*.0565,-.043,zz],[ax+q*.0605,-.043,zz]],.0095,12),7))
+        t=np.array([0,.006,.024,.030]);out.append((*tube(np.column_stack([np.full(4,ax),-.016-t*.75,zf-.028+t*.5]),[.010,.0165,.0185,.014],16),6))
     # and the other foot
     return out+[(V*[-1,1,1],F[:,::-1],c) for V,F,c in out]
 def snap(G,D,p,off):

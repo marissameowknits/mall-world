@@ -103,6 +103,12 @@ seam=np.exp(-((X-2)/1.4)**2);A*=(1-.22*seam)[...,None];rt=np.random.default_rng(
 for k in range(46):
     x,y=rt.random(2)*n;cv2.ellipse(sp,(int(x),int(y)),(int(rt.uniform(2,17)),int(rt.uniform(2,13))),rt.uniform(0,180),0,360,float(rt.uniform(.2,.8)),-1,cv2.LINE_AA)
 sp=cv2.GaussianBlur(sp,(0,0),2.2);A*=(1-.45*sp)[...,None];save('cpt',A,lp*.5+f*.55-seam*1.2,np.full((n,n),.96)-.1*sp,1.)
+# office carpet tiles: spotless, each one turned a quarter from the next. nobody has ever walked here
+n=1024;q=n//4;Y,X=np.mgrid[0:n,0:n].astype(np.float32);tx=(X//q).astype(int);ty=(Y//q).astype(int);al=((tx+ty)%2).astype(np.float32);r=np.random.default_rng(371)
+a=fbm(n,.5,.35,2.2,seed=372);b=fbm(n,.5,2.2,.35,seed=373);l1=np.sin(X*2*np.pi/8);l2=np.sin(Y*2*np.pi/8);ln=np.where(al>.5,l1,l2);gr=np.where(al>.5,a,b);tone=r.normal(0,1,16)[tx+4*ty];u=X%q;v=Y%q;e=np.minimum(np.minimum(u,q-1-u),np.minimum(v,q-1-v));sm_=np.exp(-(e/1.5)**2)
+A=np.ones((n,n,3))*.84*(1+.075*ln+.06*gr+.018*tone+(al-.5)*.045)[...,None];A*=(1-.16*sm_)[...,None];save('ocpt',A,ln*.8+gr*.35-sm_*1.2,np.full((n,n),.95),.9)
+# the cloth on a cubicle wall
+n=512;Y,X=np.mgrid[0:n,0:n].astype(np.float32);w=np.sin(X*2*np.pi/8)*np.sin(Y*2*np.pi/8);f=fbm(n,.4,seed=381);h1=fbm(n,.9,.1,4,seed=382);h2=fbm(n,.9,4,.1,seed=383);A=np.ones((n,n,3))*.82*(1+.09*w+.05*f+.035*h1+.035*h2)[...,None];save('ofab',A,w*.9+f*.3+h1*.25+h2*.25,np.full((n,n),.93),1.)
 # the pink quarry tile every eighties mall was finished in
 save('ptile',*blocks(1024,128,128,['#d8a593','#dcae9d','#cf9a87','#e0b5a5','#d39f8d'],'#b7a89e',4,.03,370,off=0,rough=.3,nz=.05,glaze=.6),1.2)
 # furniture veneer: long soft grain, no seams, light enough to tint

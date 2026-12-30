@@ -53,15 +53,15 @@ def legs(c,off,r0,r1,yk):
         k=J['kL']*[q,1,1];a=J['aL']*[q,1,1];d=smin(d,c.G.cone(k+[0,yk,0],a*[1,0,1]+[0,.02,.012],r0,r1),.03)
     return d
 E=.0085
-def hoodie():
-    B,J,G,D,R=fields('m');c=Cut(B,J,G,D);hem=J['hips'][1]-.07;x,y,z=c.x,c.y,c.z;arm=c.arm(G.P);ln=c.L();off=.034*(1-arm)+.026*arm
+def hoodie(sex='m',nm='hoodie'):
+    B,J,G,D,R=fields(sex);c=Cut(B,J,G,D);hem=J['hips'][1]-.07;x,y,z=c.x,c.y,c.z;arm=c.arm(G.P);ln=c.L();off=.034*(1-arm)+.026*arm
     cu=c.wrist(G.P)  # 0 at the wrist
     t=np.clip((cu+.085)/.03,0,1);off=off*(1-t)+.007*t;b=np.clip((hem+.085-y)/.035,0,1)*(1-arm);off=off*(1-b)+.013*b;d=D-off;d=gaussian_filter(d,1.2)
     V,F=G.shell(d);nk=neckline(J,.02,.0,.004,G,D,.03);V,F=clip(V,F,np.maximum(np.maximum(hem-V[:,1],nk(V)),c.wrist(V,-.004)));V,F=biggest(V,F);V,F=even(V,F,.0125)
-    band=(V[:,1]<hem+.058)&(np.abs(V[:,0])<.3);cuff=c.wrist(V)>-.062;pin=np.where(band|cuff,1,0)+np.clip((nk(V)+.03)/.02,0,1);gr=np.where(band|cuff|(nk(V)>-.05),0,1);save('hoodie',B,V,F,pin,gr=gr,grow=.042,bend=7,mass=.35,gap=.005,end=80)
-def jeans():
-    B,J,G,D,R=fields('m');c=Cut(B,J,G,D);d=legs(c,.0095,.077,.086,.02);wy=J['hips'][1]+.05;V,F=G.shell(gaussian_filter(d,1));V,F=clip(V,F,np.maximum(V[:,1]-wy,.04-V[:,1]));V,F=clip(V,F,np.abs(V[:,0])-.30);V,F=biggest(V,F);V,F=even(V,F,.0118)
-    save('jeans',B,V,F,np.clip((V[:,1]-wy+.05)/.02,0,1),feet(B,'sneaker'),gr=np.clip((wy-.1-V[:,1])/.1,0,1),grow=.016,bend=14,mass=.45,gap=.0035,move=5,end=60)
+    band=(V[:,1]<hem+.058)&(np.abs(V[:,0])<.3);cuff=c.wrist(V)>-.062;pin=np.where(band|cuff,1,0)+np.clip((nk(V)+.03)/.02,0,1);gr=np.where(band|cuff|(nk(V)>-.05),0,1);save(nm,B,V,F,pin,gr=gr,grow=.042,bend=7,mass=.35,gap=.005,end=80)
+def jeans(sex='m',nm='jeans',shoe='sneaker'):
+    B,J,G,D,R=fields(sex);c=Cut(B,J,G,D);d=legs(c,.0095,.077,.086,.02);wy=J['hips'][1]+.05;V,F=G.shell(gaussian_filter(d,1));V,F=clip(V,F,np.maximum(V[:,1]-wy,.04-V[:,1]));V,F=clip(V,F,np.abs(V[:,0])-.30);V,F=biggest(V,F);V,F=even(V,F,.0118)
+    save(nm,B,V,F,np.clip((V[:,1]-wy+.05)/.02,0,1),feet(B,shoe),gr=np.clip((wy-.1-V[:,1])/.1,0,1),grow=.016,bend=14,mass=.45,gap=.0035,move=5,end=60)
 def trousers():
     B,J,G,D,R=fields('m');c=Cut(B,J,G,D);d=legs(c,.015,.082,.088,.05);cx=J['kL'][0]+.004
     cr=np.exp(-((np.abs(c.x)-cx)/.011)**2)*np.clip((J['hips'][1]-.02-c.y)/.1,0,1)*.0065;d=gaussian_filter(d,1.2)-cr;wy=J['hips'][1]+.045;V,F=G.shell(d);V,F=clip(V,F,np.maximum(V[:,1]-wy,.03-V[:,1]));V,F=clip(V,F,np.abs(V[:,0])-.30);V,F=biggest(V,F);V,F=even(V,F,.0125)
@@ -120,5 +120,7 @@ def sheet2():
     P=np.stack([X*k,np.maximum(y,.004),Z*k+.012],-1).reshape(-1,3);I=np.arange(nx*nz).reshape(nx,nz);a,b,c,d=I[:-1,:-1].ravel(),I[1:,:-1].ravel(),I[1:,1:].ravel(),I[:-1,1:].ravel();F=np.vstack([np.stack([a,d,c],1),np.stack([a,c,b],1)])
     lim=1.66+.30*fw.ravel();F=F[(r.ravel()<lim)[F].all(1)];u,i=np.unique(F,return_inverse=True);P=P[u];F=i.reshape(-1,3);w=np.zeros((len(P),13));w[:,0]=1;pin=(r.ravel()[u]<.03)*1.
     fl=(np.array([[-3,-.004,-3],[3,-.004,-3],[3,-.004,3],[-3,-.004,3.]]),np.array([[0,2,1],[0,3,2]]));save('sheet2',B,P,F,pin,[fl],w=w,bend=1.1,mass=.22,ten=22,gap=.005,move=2,end=110,fric=12);B.V,B.VA=keep
+def yhoodie():hoodie('f','yhoodie')
+def yjeans():jeans('f','yjeans','skate')
 if __name__=='__main__':
     for n in sys.argv[1:]:globals()[n]()
