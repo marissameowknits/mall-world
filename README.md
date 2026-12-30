@@ -24,8 +24,9 @@ These move too, and never while they are on screen:
 - **Chairs:** the chairs in the food court, the café, the offices, and the stores turn to face you, or stand a little further out than they did. Some go back to their places as if nothing happened. Once in a while a single chair stands in the middle of the floor ahead of you.
 - **Sofas and tables:** a few inches to the side, a few degrees around. It is easy to miss.
 - **Strollers:** they turn up in the halls.
-- **Toy Corner:** a circle of teddy bears stops looking at each other and looks at you. The tower of blocks is taller each time. The robots are one step closer, the box with the clown in it is open, and a ball is still rolling to a stop. The rocking horse and the coin horse outside are still rocking, as if somebody just got off. The toy train slows down as you come near and stands still when you lean over it.
-- **Bears and the tricycle:** they don't always stay in the store.
+- **Toy Corner:** a circle of teddy bears stops looking at each other and looks at you. The tower of blocks is taller each time. The robots are one step closer, the box with the clown in it is open, and a ball is still rolling to a stop. The rocking horse is still rocking, as if somebody just got off. The toy train slows down as you come near and stands still when you lean over it.
+
+Toys never leave the toy store, and they only move while you are inside it.
 
 ## Other things that are not right
 
@@ -37,7 +38,7 @@ These move too, and never while they are on screen:
 - **The rail upstairs:** after your first time around the mall, a figure sometimes stands at the balcony, looking down.
 - **The escalators:** some of the time they have stopped. You can still walk up.
 - **Paper over the glass:** three closed stores on the winding hall have a light on behind the paper, and the outline of whoever stands there moves to the pane next to you while you look away.
-- **The elevators:** sometimes the sign counts past the top floor before it comes back, or the light goes out on the way, and a toy is in there with you when it returns.
+- **The elevators:** sometimes the sign counts past the top floor before it comes back, and the light blinks on the way.
 - **Behind you:** every few minutes, on the winding hall, the lights at your back go out. You find out when you turn around, and then they come back on one at a time.
 
 Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, the skating controls, and the elevator plate while you stand in one.
@@ -149,7 +150,7 @@ A few settings are easy to change by hand in `game.js`:
 - `DIM` sets how bright the mall is. 1 is fully lit, and the current value is 0.64.
 - `SHADE` sets the shadow. In seconds, `stay` is how long it is there, `gap` is the wait before the next one, and `first` is the wait before the first one. `dark` is how solid it looks, from 0 to 1.
 - `FIFTH` is how many mannequins there are for each one that moves. It is 5 now. A higher number means fewer.
-- `LOOK` sets how often something is there when you look back. `mann` is for a mannequin and `thing` is for a chair or a toy, from 0 (never) to 1 (every time).
+- `LOOK` sets how often something is there when you look back. `mann` is for a mannequin and `thing` is for a chair, a stroller, or, inside the toy store, a toy, from 0 (never) to 1 (every time).
 
 ## Rebuild
 

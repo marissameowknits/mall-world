@@ -610,7 +610,7 @@ function lapStep(dt){escT+=dt*escV;if(!dt||!S)return;if(zoneNow!='con'&&S.ride<0
 function lapInit(J){gateInit(J);silInit(J);crowdInit(J);lapSet(0)}
 /* ---------- chairs, sofas, strollers and toys ---------- */
 /* None of them moves while you can see it. When you look back a chair may be turned to you, or a little further out than it was, or standing in the way.
-   A few toys are still moving when you look back, as if somebody had only just let go of them */
+   Toys stay in their store, and only do anything while you are in there with them. A few are still moving when you look back, as if somebody had only just let go of them */
 /* r: half its size, for hiding and for walking around it. w: half its width, for long ones. far: how far off it is drawn. p: how likely it is to change when it leaves your view */
 const MVT={food:{r:.34,far:46,p:.2,c:1},cafe:{r:.32,far:40,p:.24,c:1},ochair:{r:.4,far:48,p:.34,c:1},chairL:{r:.42,far:44,p:.3,c:1},lounge:{r:.48,far:42,p:.34,c:1},stroll:{r:.5,far:42,p:.4,c:1},sofaL:{r:.52,w:.62,far:46,p:.16,s:1},sofaS:{r:.52,w:.3,far:46,p:.2,s:1},low:{r:.4,w:.3,far:36,p:.12,s:1},
  teddy:{r:.2,far:26,p:.75},ball:{r:.13,far:30,p:.4},robot:{r:.14,far:18,p:.9},block:{r:.12,far:24,p:.5},top:{r:.12,far:18,p:.8},loco:{r:.09,far:16,p:0},wagon:{r:.08,far:16,p:0},jackC:{r:.2,far:22,p:.5,alt:'jackO'},rockh:{r:.5,far:36,p:.5},trike:{r:.42,far:38,p:.5},rideh:{r:.7,far:44,p:.4}};
@@ -638,9 +638,11 @@ const mvOn=(it,x=it.x,z=it.z)=>{if(!G[it.zn].visible)return false;const o=G[it.z
 const mvGap=(it,x,z,r)=>{for(const o of MV.act)if(o!=it&&o.zn==it.zn&&Math.abs(o.y-it.y)<.9&&Math.hypot(o.x-x,o.z-z)<r+(o.T.r+(o.T.w||0)*.6)*.8)return false;return true};
 const mvFree=(it,x,z,r)=>!blocked(x,z,it.y,r)&&Math.abs(floorAt(x,z,it.y+.2)-it.y)<.06&&Math.hypot(x-S.x,z-S.z)>r+.85&&mvGap(it,x,z,r)&&!mann.some(m=>m.zn==it.zn&&Math.abs(m.y-it.y)<1&&Math.hypot(m.x-x,m.z-z)<r+.45);
 const mvFace=it=>Math.atan2(S.x-it.x,S.z-it.z);
+/* toys: only in the store that you are standing in */
+const TOY={teddy:1,ball:1,robot:1,block:1,top:1,jackC:1,rockh:1,trike:1,rideh:1,loco:1,wagon:1},toyOk=it=>!TOY[it.k]||!!(mvSh&&it.sh==mvSh.id);
 const mvHome=it=>{it.dx=it.dz=0;it.r=it.hr;it.y=it.by;it.dirty=1;it.b=0};
 /* it has just left your view */
-function mvTurn(it){const T_=it.T,near=Math.hypot(it.x-S.x,it.z-S.z),g=it.g;it.v++;it.b=0;
+function mvTurn(it){if(!toyOk(it))return;const T_=it.T,near=Math.hypot(it.x-S.x,it.z-S.z),g=it.g;it.v++;it.b=0;
  if(g=='tower'){/* somebody goes on building */if(it.q||MV.tw.some(b=>b.on&&!b.h))return;const n=MV.tw.n;MV.tw.n=n>=13?(R()<.5?2:13):n+1+(R()<.3?1:0);MV.tw.n=Math.min(13,MV.tw.n);MV.tw.forEach((b,i)=>{b.on=i<MV.tw.n?1:0;b.dx=(R()-.5)*.02;b.dz=(R()-.5)*.02;b.r=b.hr+(R()-.5)*.3;b.dirty=1});return}
  if(R()>T_.p*(near>18?.4:1)*(it.dx||it.dz?1.6:1))return;
  if(T_.c){/* a seat: turned to you, perhaps pulled out a little. or back in its place as if nothing had happened */
@@ -649,7 +651,7 @@ function mvTurn(it){const T_=it.T,near=Math.hypot(it.x-S.x,it.z-S.z),g=it.g;it.v
   it.x=it.bx+it.dx;it.z=it.bz+it.dz;it.r=mvFace(it)+(R()-.5)*.24;it.dirty=1;return}
  if(T_.s){/* too big to turn around: a few inches, a few degrees */const k=it.dx||it.dz?0:1;if(!k){mvHome(it);return}const a=R()*6.283,d=.08+R()*.17,x=it.bx+Math.sin(a)*d,z=it.bz+Math.cos(a)*d;if(blocked(x,z,it.y,T_.r))return;it.dx=x-it.bx;it.dz=z-it.bz;const w=dSg(mvFace(it),it.hr);it.r=it.hr+Math.sign(w)*(.07+R()*.16);it.dirty=1;return}
  if(it.k=='teddy'){if(it.v>1&&R()<.12){mvHome(it);return}it.r=mvFace(it)+(R()-.5)*.16;it.dirty=1;return}
- if(it.k=='robot'){/* all of them take a step */if(it.q!=undefined&&it!=it.G[0])return;const G_=it.G;if(G_.some(b=>!b.h))return;const s=G_[0].st=(G_[0].st||0)+1;for(const b of G_){if(s>9){b.dx=b.dz=0;b.r=b.hr;b.dirty=1;continue}const x=b.x+Math.sin(b.r)*.24,z=b.z+Math.cos(b.r)*.24;if(!blocked(x,z,b.y,.1)&&Math.hypot(x-S.x,z-S.z)>.8&&mvGap(b,x,z,.05)){b.dx=x-b.bx;b.dz=z-b.bz}b.x=b.bx+b.dx;b.z=b.bz+b.dz;b.r=b.r+Math.max(-.7,Math.min(.7,dSg(mvFace(b),b.r)));b.dirty=1}if(s>9)G_[0].st=0;return}
+ if(it.k=='robot'){/* all of them take a step */if(it.q!=undefined&&it!=it.G[0])return;const G_=it.G;if(G_.some(b=>!b.h))return;const s=G_[0].st=(G_[0].st||0)+1;for(const b of G_){if(s>9){b.dx=b.dz=0;b.r=b.hr;b.dirty=1;continue}const x=b.x+Math.sin(b.r)*.24,z=b.z+Math.cos(b.r)*.24;if(mvIn(x,z)&&!blocked(x,z,b.y,.1)&&Math.hypot(x-S.x,z-S.z)>.8&&mvGap(b,x,z,.05)){b.dx=x-b.bx;b.dz=z-b.bz}b.x=b.bx+b.dx;b.z=b.bz+b.dz;b.r=b.r+Math.max(-.7,Math.min(.7,dSg(mvFace(b),b.r)));b.dirty=1}if(s>9)G_[0].st=0;return}
  if(it.g=='loose'){for(let i=0;i<8;i++){const x=it.bx+(R()-.5)*1.3,z=it.bz+(R()-.5)*1.1;if(mvFree(it,x,z,.1)&&!mvOn(it,x,z)){it.dx=x-it.bx;it.dz=z-it.bz;it.r=R()*6.283;it.dirty=1;break}}return}
  if(it.k=='ball'){for(let i=0;i<10;i++){const x=it.bx+(R()-.5)*2.2,z=it.bz+(R()-.5)*2.2;if(mvFree(it,x,z,.14)&&!mvOn(it,x,z)){it.dx=x-it.bx;it.dz=z-it.bz;it.dirty=1;it.a=1;break}}return}
  if(it.k=='jackC'){it.alt^=1;it.r=it.alt?mvFace(it):it.hr;it.dirty=1;return}
@@ -661,26 +663,26 @@ function mvLive(it,dt,vis){const k=it.k;if(k=='loco'||k=='wagon')return;
  if(!it.w)return;if(calm){it.w=0;if(k=='top'){it.rz=1.05;it.y=it.by+.055}else{it.rx=it.rz=0}it.dirty=1;return}
  it.ph+=dt;if(k=='rockh'||k=='rideh'){it.w*=Math.exp(-dt*(k=='rideh'?.16:.2));it.rx=Math.sin(it.ph*(k=='rideh'?2.9:3.3))*.2*it.w*(k=='rideh'?.4:1);if(it.w<.03){it.w=0;it.rx=0}}
  else if(k=='top'){it.w-=dt/11;const f=Math.max(0,1-it.w);it.r+=dt*26*Math.max(0,it.w);const q=it.w<.3?(.3-it.w)/.3:0,l=.03+q*q*.9+f*.05;it.rx=Math.sin(it.ph*6.2)*l;it.rz=Math.cos(it.ph*6.2)*l;it.y=it.by+.05*q*q;if(it.w<=0){it.w=0;it.rx=0;it.rz=1.05;it.y=it.by+.055}}
- else if(k=='ball'){const v=Math.hypot(it.vx,it.vz),n=Math.max(0,v-dt*.16),u=v?n/v:0;it.vx*=u;it.vz*=u;if(n<.02){it.w=0;return}const x=it.x+it.vx*dt,z=it.z+it.vz*dt,bx_=blocked(x,it.z,it.y-.1,.13),bz_=blocked(it.x,z,it.y-.1,.13);if(bx_)it.vx*=-.45;else it.dx+=it.vx*dt;if(bz_)it.vz*=-.45;else it.dz+=it.vz*dt;it.r=Math.atan2(it.vx,it.vz);it.rx+=n*dt/.12}
+ else if(k=='ball'){const v=Math.hypot(it.vx,it.vz),n=Math.max(0,v-dt*.16),u=v?n/v:0;it.vx*=u;it.vz*=u;if(n<.02){it.w=0;return}const x=it.x+it.vx*dt,z=it.z+it.vz*dt,g=it.sh&&GT.find(g=>g.id==it.sh),out=(a,b)=>g?gLoc(g,a,b)[0]<14.75:false,/* it does not roll out of the store */bx_=blocked(x,it.z,it.y-.1,.13)||out(x,it.z),bz_=blocked(it.x,z,it.y-.1,.13)||out(it.x,z);if(bx_)it.vx*=-.45;else it.dx+=it.vx*dt;if(bz_)it.vz*=-.45;else it.dz+=it.vz*dt;it.r=Math.atan2(it.vx,it.vz);it.rx+=n*dt/.12}
  it.dirty=1}
 /* you skate around them. a ball rolls away */
 function mvHit(it){const T_=it.T;if(Math.abs(it.y-S.y)>1||S.ride>=0)return;let x=it.x,z=it.z,R_=(T_.r*it.s)+.3;const dx=S.x-x,dz=S.z-z;if(Math.abs(dx)>2.6||Math.abs(dz)>2.6)return;if(T_.w){const c=Math.cos(it.r),s=-Math.sin(it.r),u=Math.max(-T_.w*it.sx,Math.min(T_.w*it.sx,dx*c+dz*s));x+=c*u;z+=s*u}
  if(it.k=='ball'){const d=Math.hypot(dx,dz);if(d<.42&&d>.01){const v=Math.max(.8,Math.hypot(S.hx,S.hz)*.9);it.vx=-dx/d*v;it.vz=-dz/d*v;it.w=1;it.ph=it.ph||0}return}
  if(it.k=='block'||it.k=='robot'||it.k=='top'||it.k=='loco'||it.k=='wagon'||it.k=='rideh'||it.y-S.y>.5)return;mBump({x,z},R_)}
 /* a train on a small table. it slows down when you come near, and stands still when you bend over it */
-function mvTrain(dt){for(const g of MV.tn||[]){const b=g[0],d=Math.hypot(S.x-b.bx,S.z-b.bz),near=d<26&&G[b.zn].visible;if(!near)continue;const v=calm?0:.34*Math.max(0,Math.min(1,(d-1.5)/1.4));g.v=(g.v||0)+(v-(g.v||0))*Math.min(1,dt*2);g.u=(g.u||0)+g.v*dt;g.forEach((it,i)=>{const s=(g.u-(i?.105+.128*(i-1)+.02:0))/.455,a=-s,X=Math.cos(a)*.56,Z_=Math.sin(a)*.33,tx=Math.sin(a)*.56,tz=-Math.cos(a)*.33;it.dx=X;it.dz=Z_;it.r=Math.atan2(tx,tz);it.dirty=1})}}
+function mvTrain(dt){for(const g of MV.tn||[]){const b=g[0],d=Math.hypot(S.x-b.bx,S.z-b.bz),near=d<26&&G[b.zn].visible;if(!near)continue;const v=calm||!toyOk(b)?0:.34*Math.max(0,Math.min(1,(d-1.5)/1.4));g.v=(g.v||0)+(v-(g.v||0))*Math.min(1,dt*2);g.u=(g.u||0)+g.v*dt;g.forEach((it,i)=>{const s=(g.u-(i?.105+.128*(i-1)+.02:0))/.455,a=-s,X=Math.cos(a)*.56,Z_=Math.sin(a)*.33,tx=Math.sin(a)*.56,tz=-Math.cos(a)*.33;it.dx=X;it.dz=Z_;it.r=Math.atan2(tx,tz);it.dirty=1})}}
 /* where it may be put: in the hall itself, or inside the store that you are in. never behind a wall */
 let mvSh=null;const mvShop=()=>{mvSh=null;if(zoneNow=='con'||zoneNow=='wind')for(const g of GT){if(Math.abs(S.y-g.y)>1)continue;const[a,b]=gLoc(g,S.x,S.z);if(a>14.2&&a<22&&Math.abs(b)<5.6)mvSh=g}};
 const mvIn=(x,z)=>{if(zoneNow!='con'&&zoneNow!='wind')return true;if(mvSh){const[a,b]=gLoc(mvSh,x,z);return a>14.8&&a<21.4&&Math.abs(b)<5}if(zoneNow=='con')return Math.abs(x)<13.2&&z>-58&&z<58;wloc(x,z);return Math.abs(WX.u)<5.1};
 /* the view you have just turned back to: something stands there that was somewhere else */
-function mvBring(yaw,half,far=0){mvShop();let b=null,bv=1e9;const wide=mvSh?1:0,ok=it=>it.zn==zoneNow&&(it.T.c||it.k=='teddy'||it.k=='trike'||it.k=='rockh')&&Math.abs(it.y-S.y)<1.2&&it.h>.2&&!it.b&&!(wide&&it.sh!=mvSh.id)&&(it.by-Math.round(it.by/6)*6<.4);
+function mvBring(yaw,half,far=0){mvShop();let b=null,bv=1e9;const wide=mvSh?1:0,ok=it=>it.zn==zoneNow&&toyOk(it)&&(it.T.c||it.k=='teddy'||it.k=='trike'||it.k=='rockh')&&Math.abs(it.y-S.y)<1.2&&it.h>.2&&!it.b&&!(wide&&it.sh!=mvSh.id)&&(it.by-Math.round(it.by/6)*6<.4);
  for(const it of MV.act){if(!ok(it))continue;const d=Math.hypot(it.x-S.x,it.z-S.z)+R()*9+(it==MV.last?30:0)+(it.k=='food'||it.k=='cafe'?0:-3);if(d<bv){bv=d;b=it}}
- /* in the long halls it may have come a long way */if(!wide&&(zoneNow=='con'||!b&&zoneNow=='wind')&&R()<.6)for(const it of MV.L)if(it.zn==zoneNow&&(it.k=='trike'||it.k=='stroll'||it.k=='lounge'||it.k=='teddy'&&it.by<.5)&&!it.b&&it!=MV.last&&(it.h>.2||!MV.act.includes(it))&&R()<.4){b=it;break}
+ /* in the long halls it may have come a long way */if(!wide&&(zoneNow=='con'||!b&&zoneNow=='wind')&&R()<.6)for(const it of MV.L)if(it.zn==zoneNow&&(it.k=='stroll'||it.k=='lounge')&&!it.b&&it!=MV.last&&(it.h>.2||!MV.act.includes(it))&&R()<.4){b=it;break}
  if(!b)return false;const sy=b.y,ny=Math.round(S.y/6)*6;if(Math.abs(ny-S.y)>.3)return false;
  for(let i=0;i<22;i++){const n0=wide?1.7:3.2,n1=wide?4.4:zoneNow=='con'||zoneNow=='wind'||zoneNow=='office'?13:8,D=n0+R()*(n1-n0),a=yaw+(R()-.5)*2*half,x=S.x-Math.sin(a)*D,z=S.z-Math.cos(a)*D;b.y=ny;if(!mvIn(x,z)||mvOn(b,x,z)||!mvFree(b,x,z,b.T.r*b.s+.06)||!clearTo(x,S.y,z)){b.y=sy;continue}
   b.dx=x-b.bx;b.dz=z-b.bz;b.x=x;b.z=z;b.r=mvFace(b)+(R()<.8?0:Math.PI);b.b=1;b.bt=tt;b.seen=0;b.dirty=1;if(b.k=='rockh')b.a=1;MV.last=b;return true}
  b.y=sy;return false}
-function mvStep(dt){if(!S)return;const P=cam.position;mvFill();if(dt)mvTrain(dt);for(const id in MV.by)MV.by[id].count=0;let li=0;MV.t=(MV.t+1)%997;
+function mvStep(dt){if(!S)return;mvShop();const P=cam.position;mvFill();if(dt)mvTrain(dt);for(const id in MV.by)MV.by[id].count=0;let li=0;MV.t=(MV.t+1)%997;
  for(let q=0;q<MV.act.length;q++){const it=MV.act[q];if(it.dirty){mvSet(it);if(it.w===undefined||!it.w)it.lt=0}
   const d=Math.hypot(it.x-P.x,it.z-P.z,(it.y-P.y)*.6),vis=d<it.T.far&&mvOn(it);
   if(dt){if(vis){if(d<24)it.seen=1;it.h=0}else{it.h+=dt;if(it.seen&&it.h>.22){it.seen=0;mvTurn(it)}else if(it.b&&it.h>1&&(d>26||tt-it.bt>70)&&(!mvOn(it,it.bx,it.bz)))mvHome(it)}mvLive(it,dt,vis);mvHit(it);if(it.dirty)mvSet(it)}
@@ -709,7 +711,7 @@ function liftDraw(q){const t=q.txt===undefined?FLOORS[q.at].n:q.txt,up=q.run&&q.
  const p=q.cp.getContext('2d'),H=q.cp.height,gr=p.createLinearGradient(0,0,192,H);gr.addColorStop(0,'#b4b6b6');gr.addColorStop(.5,'#8f9292');gr.addColorStop(1,'#a9abab');p.fillStyle=gr;p.fillRect(0,0,192,H);for(let y=0;y<H;y+=2){p.fillStyle=`rgba(${(y*37)%2?'255,255,255':'0,0,0'},${.02+((y*53)%7)*.006})`;p.fillRect(0,y,192,1)}p.strokeStyle='#5c5f5f';p.lineWidth=4;p.strokeRect(5,5,182,H-10);p.fillStyle='#4e5252';for(const[x,y]of[[18,18],[174,18],[18,H-18],[174,H-18]]){p.beginPath();p.arc(x,y,5,0,7);p.fill()}
  FLOORS.forEach((f,i)=>{const y=H-86-104*i,on=q.sel==i;p.beginPath();p.arc(96,y,41,0,7);p.fillStyle='#575b5b';p.fill();p.beginPath();p.arc(96,y,35,0,7);p.fillStyle=on?'#ffb35a':'#e2e0d6';p.fill();p.lineWidth=3;p.strokeStyle=on?'#fff0cc':'#8a8c88';p.stroke();p.fillStyle='#1c1d1d';p.font='700 42px Arial,sans-serif';p.textAlign='center';p.textBaseline='middle';p.fillText(f.n,96,y+3)});q.tp.needsUpdate=true}
 /* a button is pressed */
-function liftGo(i){const q=LFT.sh[LFT.on];if(!q||!q.st.has(i)||q.run)return;if(i==q.at){q.w=0;q.d[i]=Math.max(q.d[i],.01);return}q.sel=i;q.run={from:q.at,to:i,t:0,go:0,in:1,T:1.4+2.6*Math.abs(i-q.at),odd:R()<.3?1:0,far:R()<.16?1:0};if(q.run.far)q.run.T+=1.8;if(q.run.odd)q.run.T+=1.1;liftDraw(q);liftUi()}
+function liftGo(i){const q=LFT.sh[LFT.on];if(!q||!q.st.has(i)||q.run)return;if(i==q.at){q.w=0;q.d[i]=Math.max(q.d[i],.01);return}q.sel=i;q.run={from:q.at,to:i,t:0,go:0,in:1,T:1.4+2.6*Math.abs(i-q.at),far:R()<.16?1:0};if(q.run.far)q.run.T+=1.8;liftDraw(q);liftUi()}
 const liftIn=q=>S.x*q.s>15.42&&S.x*q.s<18.62&&Math.abs(S.z-q.zc)<LW+.05;
 const doorHit=(x,z,y,r)=>{for(const q of LFT.sh){if(Math.abs(z-q.zc)>LW+r||Math.abs(x*q.s-LD)>.1+r)continue;for(const f of q.st)if(Math.abs(y-FLOORS[f].y)<3&&q.d[f]<.72)return true}return false};
 function liftUi(){const P=$('lift'),q=LFT.sh[LFT.on];if(!P)return;P.classList.toggle('on',!!q&&mode=='play');if(!q)return;for(let i=0;i<FLOORS.length;i++){const b=FLOORS[i].b;b.style.display=q.st.has(i)?'':'none';b.classList.toggle('sel',q.sel==i);b.setAttribute('aria-pressed',q.sel==i)}$('liftn').textContent=(q.run&&q.run.go?(q.run.to>q.run.from?'\u25b2 ':'\u25bc '):'')+(q.txt===undefined?FLOORS[q.at].n:q.txt)}
@@ -721,16 +723,14 @@ function liftStep(dt){if(!LFT.m||!S)return;let on=-1,ch=0;LFT.b.length=0;const f
   else if(!r.go){/* the doors close first, and not on you */if(door){want=1;if(r.in){/* one step further in, please. or out */S.x+=q.s*dt*(S.x*q.s>LD-.12?1.6:-1.6);S.z=q.zc+Math.max(-.9,Math.min(.9,S.z-q.zc))}}if(q.d[q.at]<=0){r.go=1;r.t=0;if(r.in)eye-=.03;/* somebody got out before it left */if(r.in&&!in_){q.run=null;q.sel=-1}}}
   else{r.t+=dt;const u=Math.min(1,r.t/r.T),n=Math.abs(r.to-r.from),sg=Math.sign(r.to-r.from);let p=r.from+sg*lSm(u)*n;/* once in a while it goes past, to a floor that is not on the buttons */
    if(r.far){const k=lSm(u);p=r.from+sg*(k<.7?k/.7*(n+1):n+1-(k-.7)/.3)}const i=Math.round(p);q.txt=FLOORS[i]?FLOORS[i].n:i<0?'B':String(i+1);
-   if(r.in){/* the light goes out for a moment while it moves */const a=r.T*.46,L=r.odd?1.25:.22,k=calm?Math.max(0,1-Math.abs(r.t-a-L/2)/(L/2+.35)):r.t>a&&r.t<a+L?1:0;if(k>0)LFT.b.push({x:17*q.s,z:q.zc,r:3.6,w:.985*k});
-    if(!r.done&&r.t>a+L*.5){r.done=1;const dy=FLOORS[r.to].y-FLOORS[r.from].y;S.y+=dy;eye+=dy;S.vy=0;q.at=r.to;liftPut(q);if(r.odd)liftGuest(q)}if(!calm)eye+=Math.sin(r.t*31)*.0011*Math.sin(Math.PI*u)}
+   if(r.in){/* the light goes out for a moment while it moves */const a=r.T*.46,L=.22,k=calm?Math.max(0,1-Math.abs(r.t-a-L/2)/(L/2+.35)):r.t>a&&r.t<a+L?1:0;if(k>0)LFT.b.push({x:17*q.s,z:q.zc,r:3.6,w:.985*k});
+    if(!r.done&&r.t>a+L*.5){r.done=1;const dy=FLOORS[r.to].y-FLOORS[r.from].y;S.y+=dy;eye+=dy;S.vy=0;q.at=r.to;liftPut(q);}if(!calm)eye+=Math.sin(r.t*31)*.0011*Math.sin(Math.PI*u)}
    else if(u>.5&&!r.done){r.done=1;q.at=r.to;liftPut(q)}
    if(u>=1){q.run=null;q.sel=-1;q.txt=undefined;if(r.in)eye+=.02;q.w=0;q.op=1}}
   for(const f of q.st){const w=f==q.at&&want?1:0,d=q.d[f];if(d!=w){const n=Math.max(0,Math.min(1,d+(w?1:-1)*dt/1.15));q.d[f]=n;ch=1}}
   if(Math.hypot(S.x-15*q.s,S.z-q.zc)<30){liftDraw(q);if(on==qi)liftUi()}});
  if(on!=LFT.on||(LFT.md!=mode)){LFT.on=on;LFT.md=mode;liftUi()}
  const m=LFT.m;if(ch||!LFT.ok||fr%30==0){LFT.ok=1;let i=0;const g=m.geometry.attributes;for(const q of LFT.sh)for(const f of q.st){const y=FLOORS[f].y,o=lSm(q.d[f])*1.27,p=probe(13.6*q.s,y+1.5,q.zc,'con');for(const e of[-1,1]){_m.makeTranslation(LD*q.s,y+.012,q.zc+e*(.652+o));m.setMatrixAt(i,_m);g.iT.setXYZ(i,p.t.x,p.t.y,p.t.z);g.iS.setXYZ(i,p.s.x,p.s.y,p.s.z);g.iB.setXYZ(i,p.b.x,p.b.y,p.b.z);i++}}m.count=i;m.instanceMatrix.needsUpdate=true;for(const a of['iT','iS','iB'])g[a].needsUpdate=true}}
-/* when the light comes back you are not alone in here. it is only a toy */
-function liftGuest(q){const c=MV.L.filter(i=>i.zn=='con'&&(i.k=='teddy'||i.k=='trike')&&i.by%6<.4&&i.sh&&!i.b&&!mvOn(i));if(!c.length)return;const it=c[R()*c.length|0],y=FLOORS[q.at].y;for(const[x,e]of[[18.2,-.9],[18.2,.9],[16,-.95],[18.2,0]]){const X=x*q.s,Z_=q.zc+e;if(Math.hypot(S.x-X,S.z-Z_)<.95)continue;it.dx=X-it.bx;it.dz=Z_-it.bz;it.y=y+.014;it.x=X;it.z=Z_;it.r=Math.atan2(S.x-X,S.z-Z_);it.b=1;it.bt=tt;it.seen=0;it.h=0;it.dirty=1;return}}
 /* ---------- moving the world along ---------- */
 const fr_=new T.Frustum(),vp=new T.Matrix4(),_m=new T.Matrix4(),_q=new T.Quaternion(),_e=new T.Euler(),_s=V3(1,1,1),_p=V3(0,0,0);
 function world(dt){const D=G.dept.visible;if(D||G.wind.visible||G.river.visible)lights(dt);
