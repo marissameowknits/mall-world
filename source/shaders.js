@@ -224,7 +224,15 @@ float ck=1.;vec3 dc=uDeep;
 #endif
 float Tr=exp(-uClear*ck*.7/max(V.y,.12)),al=clamp(1.-Tr*(1.-F),0.,1.);vec3 c=(dc*(1.-F)*(1.-Tr)+r*F*1.1)/max(al,.01);gl_FragColor=vec4(fogged(c,D)*dk(vW),al);}`;
 /* moving things, lit from the probe grid */
-SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform vec3 uTop,uSide,uBot;
+SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;
+#ifdef INSL
+attribute vec3 iT,iS,iB,iC;
+#define uTop iT
+#define uSide iS
+#define uBot iB
+#else
+uniform vec3 uTop,uSide,uBot;
+#endif
 #include <common>
 #include <skinning_pars_vertex>
 uniform float uMir;
@@ -253,6 +261,9 @@ vRM=vec2(k==0?.52:k==4?.38:k==5?.3:k==6?.46:k==7?.28:k==8?.36:k>8?.08:.9,k==7?1.
 #endif
 #else
 transformed=position*uQs+uQo;objectNormal=nrm.xyz;vC=col.rgb;vRM=vec2(nrm.w,col.a);vId=0.;
+#ifdef INSL
+if(min(col.r,min(col.g,col.b))>.965)vC=iC;
+#endif
 #endif
 #include <skinbase_vertex>
 #include <skinnormal_vertex>

@@ -59,12 +59,12 @@ i=logic.index(" $('list').innerHTML=KEYS.map");j=logic.index("\n",i);logic=logic
 # the loop: curved walls
 logic=r(logic,"const blocked=(x,z,y,r=.35)=>{","""const WX={};function wloc(x,z){const w=W.j.spots.wind,p=w.pts,n=p.length/3;let b=1e9,bi=0;for(let i=0;i<n;i++){const dz=p[i*3+1]-z,dx=p[i*3]-x;if(dz>13||dz<-13||dx>13||dx<-13)continue;const d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}const a=p[bi*3+2];WX.s=bi*.5;WX.u=b>400?99:(x-p[bi*3])*Math.cos(a)-(z-p[bi*3+1])*Math.sin(a);return WX}
 const wmods=[];function wblock(x,z,y,r){if(!wmods.length)for(const m of W.j.spots.wind.mods)wmods.push(m);const w=wloc(x,z),t=Math.max(0,Math.min(1,(w.s-2)/11)),h=3.86+1.62*t*t*(3-2*t);let ok=Math.abs(w.u)<h-r;for(const m of wmods){const dx=x-m[2],dz=z-m[3];if(dx*dx+dz*dz>150)continue;const px=14+m[0]*dx+m[1]*dz,pz=m[4]-m[1]*dx+m[0]*dz;if(m[5]&&px>12.6&&px<21.95-r&&Math.abs(pz)<5.48-r)ok=true;else if(px>25||px<7)continue;for(const b of m[6])if(b[4]>y+.56&&b[1]<y+1.72&&b[0]<px+r&&b[3]>px-r&&b[2]<pz+r&&b[5]>pz-r)return true}return!ok}
-const blocked=(x,z,y,r=.35)=>{if(gateHit(x,z,y,r))return true;if(y<5&&!inA(x,z)&&(z>60.1&&x<-4.9||x<-26.1&&(z<-30.5||z>54.5||x<-66.5))&&wblock(x,z,y,r))return true;""")
+const blocked=(x,z,y,r=.35)=>{if(gateHit(x,z,y,r)||doorHit(x,z,y,r))return true;if(y<5&&!inA(x,z)&&(z>60.1&&x<-4.9||x<-26.1&&(z<-30.5||z>54.5||x<-66.5))&&wblock(x,z,y,r))return true;""")
 # seat back
 step=r(step,'S.x=g.x-Math.sin(q)*.3;S.z=g.z-Math.cos(q)*.3;S.y=-.62+g.y+.3;','S.x=g.x-Math.sin(q)*.5;S.z=g.z-Math.cos(q)*.5;S.y=-.44+g.y+.3;')
 places=open('parts/a_places.js').read()+"\n"
 fd=seg("/* food designs */","const swarm=").replace("tex(","ctex(").replace("},false)","})").replace("${F1}","Shrikhand,Georgia,serif")
-fd=re.sub(r"const setStalls=.*","const setStalls=n=>stalls.forEach(([a,b,i])=>{const d=DS[(i+2*n)%12];if(!a.material.map){a.material.map=d.s;b.material.map=d.m;a.material.needsUpdate=b.material.needsUpdate=true}a.material.map=d.s;b.material.map=d.m;const q_=stallDim(i,n);a.material.color.setScalar(1.15*q_);b.material.color.setScalar(.55*q_)});",fd)
+fd=re.sub(r"const setStalls=.*","const setStalls=n=>stalls.forEach(([a,b,i])=>{const d=DS[(i+2*n)%12];if(!a.material.map){a.material.map=d.s;b.material.map=d.m;a.material.needsUpdate=b.material.needsUpdate=true}a.material.map=d.s;b.material.map=d.m;a.material.color.setScalar(1.35);b.material.color.setScalar(.62)});",fd)
 # believable food stands, combos and prices
 for a,b in[("['Wok This Way',","['Golden Wok',"),("['Hot Dog Forever',","['Boardwalk Dogs',"),("['Big Soup',","['Soup & Salad',"),("['Corn',","['Roasted Corn',"),("['Orange Something',","['China Garden',"),("['Slice',","['Napoli Pizza',"),("['The Usual',","['Burger Grill',"),("['Cinnamon Situation',","['Cinnamon Rolls',"),("['Potato 2',","['Baked Potatoes',"),("['Sushi, Maybe',","['Sakura Sushi',"),("['Taco Thursday',","['Taco Fiesta',"),("['Cold Cone',","['Frosty Cone',"),
  ("cap=['Number 4','Number 4 again','The big one','What she\\'s having'],pr=['$3.07','a secret','$0','later','your shoes','yes']","cap=['Combo 1','Combo 2','Combo 3','Kids meal'],pr=['$3.99','$4.49','$5.25','$2.79','$6.50','$3.25']"),("k==3&&!q?s+\"'s\":s","s")]:fd=r(fd,a,b)
@@ -105,7 +105,8 @@ lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') an
 lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g9_things.js').read()+open('g10_lift.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+js,n=re.subn(r"for\(const e of lifts\)if\([^;]*?<1\)warp\(away\(\)\);",'',js);assert n==1
 js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapZ=(x,y,z)=>inPool(x,z,y)&&lpDz(x)?z+400:z,mapX=(x,y,z)=>inPool(x,z,y)?lpX('water',x):y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),mapZ(x,y,z),.02))if(b[1]<y&&b[4]>y")
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
@@ -121,7 +122,7 @@ h=h.replace('<button id="sk" class="on" aria-pressed="true">Skates</button>','')
 h+='''<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="people.js"></script><script src="shaders.js"></script><script src="game.js"></script></body></html>
 '''
-h=h
+h=h.replace('<div id="stick">','<div id="lift" role="group" aria-label="Elevator buttons"><b id="liftn">1</b><div></div><small id="liftk"></small></div><div id="stick">');assert 'id="lift"' in h
 # the look of the title screen and the buttons
 i=h.index('</style>');h=h[:i]+'''
 :root{--ink:#f7ebd8;--deep:#08090a;--lamp:#ffc27a}
@@ -136,6 +137,13 @@ h1{font-size:clamp(60px,12.5vw,150px);line-height:.9;margin:0 0 .16em;color:#fff
 .go{background:var(--lamp);color:#1c1005;box-shadow:0 0 34px #ffb26e40}.go:hover{background:#ffd29a}
 #hud #run.on{background:var(--lamp)!important;color:#1c1005}
 #stick{border-color:#f7ebd859;background:#0b0c0d59}#stick i{background:#f7ebd8d9}
+#lift{position:absolute;display:none;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column;align-items:center;gap:12px;padding:14px 14px 12px;border-radius:14px;background:linear-gradient(115deg,#a7aaaaf2,#858989f2 55%,#9da0a0f2);box-shadow:inset 0 0 0 1px #ffffff66,inset 0 0 0 3px #5b5f5f55,0 10px 30px #0009;pointer-events:auto;text-shadow:none}
+#lift.on{display:flex}#lift div{display:flex;flex-direction:column;gap:12px}
+#liftn{min-width:64px;padding:5px 8px;text-align:center;border-radius:5px;background:#080607;color:#ff8a4c;font:700 26px/1.1 "Courier New",monospace;box-shadow:inset 0 0 0 1px #0008}
+#hud #lift button{width:64px;height:64px;padding:0;border-radius:50%;background:#e6e3d8;color:#1b1c1c;font:700 26px/1 Arial,sans-serif;box-shadow:0 0 0 5px #5d6161,0 2px 5px 5px #0005;-webkit-backdrop-filter:none;backdrop-filter:none}
+#hud #lift button.sel{background:#ffb75f;box-shadow:0 0 0 5px #5d6161,0 0 18px 6px #ffae5088}#hud #lift button:focus-visible{outline:3px solid #fff;outline-offset:6px}
+#liftk{color:#1b1c1c;font-size:13px}#liftk:empty{display:none}.touch #lift{top:auto;transform:none;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 96px)}
+@media(max-height:480px){.touch #lift{right:200px;bottom:max(20px,env(safe-area-inset-bottom));flex-direction:row}#lift div{flex-direction:row-reverse}}
 .lid{background:#050606}#map{background:#050606d9}
 '''+h[i:]
 open('site/index.html','w').write(h);print(len(js),len(h))

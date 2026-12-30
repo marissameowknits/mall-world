@@ -15,7 +15,7 @@ const lookAt=m=>{const r=dSg(Math.atan2(S.x-m.x,S.z-m.z),m.r);if(m.lie){if(Math.
 function reseat(m){m.co=0;m.gl=1;const L=seats[m.zn],far=m.n2||14;if(L&&(m.st===undefined||R()<.7||Math.hypot(m.x-S.x,m.z-S.z)>far))for(let i=0;i<30;i++){const s=L[R()*L.length|0];if(m.lie?!s[5]:s[5])continue;const p=seatAt(s,m);if(!p)continue;const d=Math.hypot(p[0]-S.x,p[2]-S.z);if(d<(m.n1||2.6)||d>far+i*.4||!unseen(p[0],p[1],p[2],0,m.zn)||mann.some(o=>o!=m&&o.zn==m.zn&&Math.abs(o.y-p[1])<1&&Math.hypot(o.x-p[0],o.z-p[2])<1))continue;m.x=m.hx=p[0];m.y=m.y0=p[1];m.z=m.hz=p[2];m.r=m.hr=p[3];m.st=1;break}
  mPose(m,m.lie?LIE+2:R()<.45?SLP+(R()*3|0):STH+(R()*7|0));mPut(m)}
 /* put one of them in a seat you were just looking at, with its head turned to you */
-function seatBring(yaw,half){const L=seats[zoneNow];if(!L)return false;let b=null,bv=-1;for(const m of mann)if(m.kd==4&&m.zn==zoneNow&&m!=lastC&&!m.co&&mHid(m)){const d=Math.hypot(m.x-S.x,m.z-S.z)+R()*4;if(d>bv){bv=d;b=m}}if(!b)return false;
+function seatBring(yaw,half){const L=seats[zoneNow];if(!L)return false;let b=null,bv=-1;for(const m of mann)if(m.mv&&m.kd==4&&m.zn==zoneNow&&m!=lastC&&!m.co&&mHid(m)){const d=Math.hypot(m.x-S.x,m.z-S.z)+R()*4;if(d>bv){bv=d;b=m}}if(!b)return false;
  for(let i=0;i<40;i++){const s=L[R()*L.length|0];if(b.lie?!s[5]:s[5])continue;const p=seatAt(s,b);if(!p)continue;const dx=S.x-p[0],dz=S.z-p[2],d=Math.hypot(dx,dz);if(d<(b.n1||2.6)||d>(b.n2||14)*.9||dAng(Math.atan2(dx,dz),yaw)>half+.1||!unseen(p[0],p[1],p[2],0,b.zn)||mann.some(o=>o!=b&&o.zn==b.zn&&Math.abs(o.y-p[1])<1&&Math.hypot(o.x-p[0],o.z-p[2])<1))continue;const o=[b.x,b.y,b.z,b.r];b.x=p[0];b.y=p[1];b.z=p[2];b.r=p[3];const k=lookAt(b);if(k<0){[b.x,b.y,b.z,b.r]=o;continue}b.hx=b.x;b.hz=b.z;b.y0=b.y;b.hr=b.r;b.st=1;b.co=1;b.gl=1;b.seen=0;b.cw=tt;lastC=b;mPose(b,k);mPut(b);return true}return false}
 /* the ones that stand about in the offices and hallways are nowhere at all until you look away */
 const park=m=>{m.co=0;m.gl=0;m.x=m.hx=4000;m.z=m.hz=4000;mPose(m,0);mPut(m)};
@@ -37,7 +37,7 @@ function riderStep(){for(const r of riders){const g=ride[r.i].g,p=g.position,x=p
 /* Down in the hallways and up in the offices they go out one row at a time, from far away, coming towards you, and stop just short.
    Everywhere else the power fails for a moment, and when it is back everyone near you has turned around */
 let pw=1,ev=null,evT=34+R()*22,nCut=0;U.uDk={value:new T.Vector3(0,1,0)};
-const faceAll=()=>{for(const q of pics)if(q.p.distanceTo(cam.position)<20){q.s=3;q.m.geometry=picG[q.k+3*PN]}for(const m of mann){if(m.zn!=zoneNow||Math.abs(m.y-S.y)>2.5&&m.kd!=4||Math.hypot(m.x-S.x,m.z-S.z)>17)continue;if(m.kd==4){const k=lookAt(m);if(k<0)continue;mPose(m,k)}else{m.r=Math.atan2(S.x-m.x,S.z-m.z);if(m.gl)continue;mPose(m,[0,0,7,8][R()*4|0])}m.co=1;m.cw=tt;mPut(m)}};
+const faceAll=()=>{for(const q of pics)if(q.p.distanceTo(cam.position)<20){q.s=3;q.m.geometry=picG[q.k+3*PN]}for(const m of mann){if(!m.mv||m.zn!=zoneNow||Math.abs(m.y-S.y)>2.5&&m.kd!=4||Math.hypot(m.x-S.x,m.z-S.z)>17)continue;if(m.kd==4){const k=lookAt(m);if(k<0)continue;mPose(m,k)}else{m.r=Math.atan2(S.x-m.x,S.z-m.z);if(m.gl)continue;mPose(m,[0,0,7,8][R()*4|0])}m.co=1;m.cw=tt;mPut(m)}};
 function dread(dt){const lp=LP[zoneNow];if(calm||!dt||!S){pw=1;U.uDk.value.z=0;ev=null;return}
  if(!ev){pw=1;U.uDk.value.z=0;evT-=dt;if(evT>0||S.ride>=0)return;
   if(lp){const d=-Math.sin(S.yaw);if(Math.abs(d)<.75)return;ev={k:1,t:0,d:d>0?1:-1,z:zoneNow,st:lp.L==24?2.4:3.3333};ev.e=S.x+ev.d*44;return}
