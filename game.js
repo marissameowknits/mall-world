@@ -408,7 +408,7 @@ function bring(yaw,half,far=0){if(!MAV[zoneNow])return false;if((zoneNow=='con'|
 function glass(yaw,half){let b=null,bv=1e9;for(const m of mann){if(!m.mv)continue;if(m.kd==4){if(shNow||m==lastC||m.co||m.zn!=zoneNow||!m.st)continue;const dx=S.x-m.x,dz=S.z-m.z,d=Math.hypot(dx,dz);if(d>20||d<1.2||dAng(Math.atan2(dx,dz),yaw)>half+.3||lookAt(m)<0)continue;const v=d+(m.cw===undefined?0:16*Math.exp((m.cw-tt)/25));if(v<bv&&mHid(m)){bv=v;b=m}continue}if(!m.fr||m==lastC||m.co||m.zn!=zoneNow||(shNow?m.sh!=shNow||m.kd==0||m.kd==1:m.kd!=0&&m.kd!=3))continue;const dx=S.x-m.hx,dz=S.z-m.hz,d=Math.hypot(dx,dz)+Math.abs(m.y-S.y)*2;if(d>19||dAng(Math.atan2(dx,dz),yaw)>half+.28)continue;if(m.kd==0&&dAng(Math.atan2(dx,dz),m.hr)>1.25)continue;const v=d+(m.cw===undefined?0:16*Math.exp((m.cw-tt)/25));if(v<bv&&mHid(m)){bv=v;b=m}}if(!b)return false;if(b.kd==4){b.co=1;b.seen=0;b.cw=tt;b.gl=1;lastC=b;mPose(b,lookAt(b));mPut(b);return true}
  const w=Math.atan2(S.x-b.hx,S.z-b.hz);if(!unseen(b.hx,b.y,b.hz,0,b.zn))return false;const gx=b.hx-b.fr[0]*.4,gz=b.hz-b.fr[1]*.4;b.co=1;b.seen=0;b.cw=tt;lastC=b;b.x=b.hx;b.z=b.hz;if(b.kd==0&&b.b<6&&R()<.6&&unseen(gx,b.y,gz,0,b.zn)){b.gl=1;b.x=gx;b.z=gz;mPose(b,R()<.62?GLS:GLS+1);b.r=b.hr+Math.max(-.3,Math.min(.3,dSg(w,b.hr)))}else{mPose(b,b.kd==3?0:[0,7,8,6][R()*4|0]);b.r=w}mPut(b);return true}
 const dSg=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
-/* what you find when you look back: now and then one of them, now and then a chair or a toy, and mostly nothing at all */
+/* what you find when you look back: now and then one of them, in the toy store now and then a toy, and mostly nothing at all */
 const LOOK={mann:.24,thing:.36};
 function lookBack(d,half,k){return d.w<LOOK.mann?bring(d.y,half,k):d.w<LOOK.mann+LOOK.thing?mvBring(d.y,half,k)||d.t>1.2:true}
 function mannStep(dt=0){if(!S||mode=='title')return;const n=mann.length;
@@ -609,7 +609,7 @@ function lapStep(dt){escT+=dt*escV;if(!dt||!S)return;if(zoneNow!='con'&&S.ride<0
  gateStep();silStep(dt);crowdStep(dt);tailStep(dt);blobStep(dt)}
 function lapInit(J){gateInit(J);silInit(J);crowdInit(J);lapSet(0)}
 /* ---------- chairs, sofas, strollers and toys ---------- */
-/* None of them moves while you can see it. When you look back a chair may be turned to you, or a little further out than it was, or standing in the way.
+/* None of them moves while you can see it. When you look back a chair may be turned to you, or a little further out than it was. Furniture never leaves its own spot.
    Toys stay in their store, and only do anything while you are in there with them. A few are still moving when you look back, as if somebody had only just let go of them */
 /* r: half its size, for hiding and for walking around it. w: half its width, for long ones. far: how far off it is drawn. p: how likely it is to change when it leaves your view */
 const MVT={food:{r:.34,far:46,p:.2,c:1},cafe:{r:.32,far:40,p:.24,c:1},ochair:{r:.4,far:48,p:.34,c:1},chairL:{r:.42,far:44,p:.3,c:1},lounge:{r:.48,far:42,p:.34,c:1},stroll:{r:.5,far:42,p:.4,c:1},sofaL:{r:.52,w:.62,far:46,p:.16,s:1},sofaS:{r:.52,w:.3,far:46,p:.2,s:1},low:{r:.4,w:.3,far:36,p:.12,s:1},
@@ -674,10 +674,9 @@ function mvTrain(dt){for(const g of MV.tn||[]){const b=g[0],d=Math.hypot(S.x-b.b
 /* where it may be put: in the hall itself, or inside the store that you are in. never behind a wall */
 let mvSh=null;const mvShop=()=>{mvSh=null;if(zoneNow=='con'||zoneNow=='wind')for(const g of GT){if(Math.abs(S.y-g.y)>1)continue;const[a,b]=gLoc(g,S.x,S.z);if(a>14.2&&a<22&&Math.abs(b)<5.6)mvSh=g}};
 const mvIn=(x,z)=>{if(zoneNow!='con'&&zoneNow!='wind')return true;if(mvSh){const[a,b]=gLoc(mvSh,x,z);return a>14.8&&a<21.4&&Math.abs(b)<5}if(zoneNow=='con')return Math.abs(x)<13.2&&z>-58&&z<58;wloc(x,z);return Math.abs(WX.u)<5.1};
-/* the view you have just turned back to: something stands there that was somewhere else */
-function mvBring(yaw,half,far=0){mvShop();let b=null,bv=1e9;const wide=mvSh?1:0,ok=it=>it.zn==zoneNow&&toyOk(it)&&(it.T.c||it.k=='teddy'||it.k=='trike'||it.k=='rockh')&&Math.abs(it.y-S.y)<1.2&&it.h>.2&&!it.b&&!(wide&&it.sh!=mvSh.id)&&(it.by-Math.round(it.by/6)*6<.4);
+/* in the toy store: the view you have just turned back to has a toy in it that was somewhere else. never furniture */
+function mvBring(yaw,half,far=0){mvShop();if(!mvSh)return false;let b=null,bv=1e9;const wide=mvSh?1:0,ok=it=>it.zn==zoneNow&&toyOk(it)&&(it.k=='teddy'||it.k=='trike'||it.k=='rockh')&&Math.abs(it.y-S.y)<1.2&&it.h>.2&&!it.b&&!(wide&&it.sh!=mvSh.id)&&(it.by-Math.round(it.by/6)*6<.4);
  for(const it of MV.act){if(!ok(it))continue;const d=Math.hypot(it.x-S.x,it.z-S.z)+R()*9+(it==MV.last?30:0)+(it.k=='food'||it.k=='cafe'?0:-3);if(d<bv){bv=d;b=it}}
- /* in the long halls it may have come a long way */if(!wide&&(zoneNow=='con'||!b&&zoneNow=='wind')&&R()<.6)for(const it of MV.L)if(it.zn==zoneNow&&(it.k=='stroll'||it.k=='lounge')&&!it.b&&it!=MV.last&&(it.h>.2||!MV.act.includes(it))&&R()<.4){b=it;break}
  if(!b)return false;const sy=b.y,ny=Math.round(S.y/6)*6;if(Math.abs(ny-S.y)>.3)return false;
  for(let i=0;i<22;i++){const n0=wide?1.7:3.2,n1=wide?4.4:zoneNow=='con'||zoneNow=='wind'||zoneNow=='office'?13:8,D=n0+R()*(n1-n0),a=yaw+(R()-.5)*2*half,x=S.x-Math.sin(a)*D,z=S.z-Math.cos(a)*D;b.y=ny;if(!mvIn(x,z)||mvOn(b,x,z)||!mvFree(b,x,z,b.T.r*b.s+.06)||!clearTo(x,S.y,z)){b.y=sy;continue}
   b.dx=x-b.bx;b.dz=z-b.bz;b.x=x;b.z=z;b.r=mvFace(b)+(R()<.8?0:Math.PI);b.b=1;b.bt=tt;b.seen=0;b.dirty=1;if(b.k=='rockh')b.a=1;MV.last=b;return true}

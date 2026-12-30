@@ -21,9 +21,8 @@ They also turn up outside the stores, under the same rules. They sit in the food
 
 These move too, and never while they are on screen:
 
-- **Chairs:** the chairs in the food court, the café, the offices, and the stores turn to face you, or stand a little further out than they did. Some go back to their places as if nothing happened. Once in a while a single chair stands in the middle of the floor ahead of you.
+- **Chairs:** the chairs in the food court, the café, the offices, and the stores turn to face you, or stand a little further out than they did. Some go back to their places as if nothing happened. None of them leaves its own spot.
 - **Sofas and tables:** a few inches to the side, a few degrees around. It is easy to miss.
-- **Strollers:** they turn up in the halls.
 - **Toy Corner:** a circle of teddy bears stops looking at each other and looks at you. The tower of blocks is taller each time. The robots are one step closer, the box with the clown in it is open, and a ball is still rolling to a stop. The rocking horse is still rocking, as if somebody just got off. The toy train slows down as you come near and stands still when you lean over it.
 
 Toys never leave the toy store, and they only move while you are inside it.
@@ -150,7 +149,7 @@ A few settings are easy to change by hand in `game.js`:
 - `DIM` sets how bright the mall is. 1 is fully lit, and the current value is 0.64.
 - `SHADE` sets the shadow. In seconds, `stay` is how long it is there, `gap` is the wait before the next one, and `first` is the wait before the first one. `dark` is how solid it looks, from 0 to 1.
 - `FIFTH` is how many mannequins there are for each one that moves. It is 5 now. A higher number means fewer.
-- `LOOK` sets how often something is there when you look back. `mann` is for a mannequin and `thing` is for a chair, a stroller, or, inside the toy store, a toy, from 0 (never) to 1 (every time).
+- `LOOK` sets how often something is there when you look back. `mann` is for a mannequin and `thing` is for a toy, inside the toy store, from 0 (never) to 1 (every time).
 
 ## Rebuild
 
