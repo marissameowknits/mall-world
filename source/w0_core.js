@@ -12,7 +12,10 @@ const hex=h=>[(h>>16)/255,(h>>8&255)/255,(h&255)/255],lin=c=>c.map(v=>v<=.04045?
 /* XF: while set, everything is built in a store's own frame and then turned and moved into place. LK dims lamps by place, GK dims glowing surfaces */
 let XF=null,LK=null,GK=null,WSEG=0;
 const xfp=p=>[XF.mx+XF.ix*(p[0]-14)-XF.iz*(p[2]-XF.zc),p[1],XF.mz+XF.iz*(p[0]-14)+XF.ix*(p[2]-XF.zc)],xfn=n=>[XF.ix*n[0]-XF.iz*n[2],n[1],XF.iz*n[0]+XF.ix*n[2]];
-const lamp=(x,y,z,c,r=14,i=.8,f=-1)=>{if(XF)[x,y,z]=xfp([x,y,z]);const k=LK?LK(x,y,z):1;if(k<=.012)return;lamps.push([x,y,z,...lin(hex(c)).map(v=>v*i*k),r,f,ZK.indexOf(par(cur))])};
+const lamp=(x,y,z,c,r=14,i=.8,f=-1)=>{if(XF)[x,y,z]=xfp([x,y,z]);const k=LK?LK(x,y,z):1;if(k<=.012)return;lamps.push([x,y,z,...chill(lin(hex(c))).map(v=>v*i*k),r,f,ZK.indexOf(par(cur))])};
+/* what is left on is cold and a little green. strong colours (neon) keep most of theirs */
+const CHILL={con:.84,wind:.84,food:.7,river:.5,cine:.2,hollis:.55,weldon:.55,bright:.5,dept:.4,beach:.4};
+const chill=c=>{const k0=INT!==null?(cKD=='dolls'||cKD=='arcade'?0:.6):CHILL[par(cur)]||0;if(!k0)return c;const a=Math.max(...c),b=Math.min(...c),sat=a>0?1-b/a:0,k=k0*(sat>.93?.3:1),L=c[0]*.3+c[1]*.59+c[2]*.11,t=[.985,1.03,.90];return c.map((v,i)=>v+(L*t[i]-v)*k)};
 const solid=(a,b,c,d,e,f)=>{const q=[Math.min(a,d),b,Math.min(c,f),Math.max(a,d),e,Math.max(c,f)];if(XF)XF.sol&&XF.sol.push(q);else solids.push(q)};
 art.push=o=>{if(XF){o.P=xfp(o.P);o.A=xfn(o.A);o.B=xfn(o.B);o.n=xfn(o.n)}return Array.prototype.push.call(art,o)};
 /* the two open department stores are cut up by storey, and small things also by which ninth of the floor they stand on */
@@ -25,7 +28,7 @@ const seg2=(z,x,w)=>INT!==null?INT:AUP!==null?2600+AUP+2*acell(x,w):seg(z,x,w),d
 const EMI={glow:1,neon:1,sky:1};
 const batch=(z,m,s)=>{const k=z+'|'+m+'|'+s;return mesh[k]||(mesh[k]={z,m,s,p:[],n:[],u:[],c:[],q:[],i:[]})};
 const mm=m=>m=='floor'?'maple':m=='plain'?'solid':m;
-function vert(b,p,n,u,c,q){if(XF){p=xfp(p);n=xfn(n)}if(GK&&b.m=='glow'){const k=GK(p[0],p[1],p[2]);c=c.map(v=>v*k)}b.p.push(p[0],p[1],p[2]);b.n.push(n[0],n[1],n[2]);b.u.push(u[0],u[1]);b.c.push(c[0],c[1],c[2]);b.q.push(q[0],q[1])}
+function vert(b,p,n,u,c,q){if(XF){p=xfp(p);n=xfn(n)}if(GK&&b.m=='glow'){const k=GK(p[0],p[1],p[2]);c=c.map(v=>v*k)}if(b.m=='glow'&&c[2]>.35&&Math.max(...c)>.5)c=chill(c);b.p.push(p[0],p[1],p[2]);b.n.push(n[0],n[1],n[2]);b.u.push(u[0],u[1]);b.c.push(c[0],c[1],c[2]);b.q.push(q[0],q[1])}
 /* one flat rectangle: P + a*A + b*B, a,b in 0..1; big ones get a light map, small ones light per corner */
 function rect(m,P,A,B,n,uv,t,o={}){m=mm(m);const z=par(o.g||cur),la=Math.hypot(...A),lb=Math.hypot(...B),c=[P[0]+(A[0]+B[0])/2,P[1]+(A[1]+B[1])/2,P[2]+(A[2]+B[2])/2],s=o.s!==undefined?o.s:seg(z,c[0],c[2]),q=o.f||fin(m,t);if(la<1e-4||lb<1e-4)return;
  if(!EMI[m]&&m!='glass'&&la>.55&&lb>.55&&la*lb>1.2&&!o.v&&z!='wind'){if(XF){P=xfp(P);A=xfn(A);B=xfn(B);n=xfn(n)}quads.push({m,z,s,P,A,B,n,la,lb,uv:[uv(0,0),uv(1,0),uv(0,1)],c:hex(t),q});return}
@@ -81,10 +84,11 @@ function sign(s,x,y,z,ry,w,h,c='#ff8a70',bgc='#0a2b30',f=1,o={}){const lk0=LK;LK
 function frond(m,x,y,z,a,L,rise,droop,w,t=0xffffff){const b=batch(par(cur),m,seg2(par(cur),x,z)),st=b.p.length/3,n=6,co=Math.cos(a),si=Math.sin(a);for(let i=0;i<=n;i++){const u=i/n,d=L*u*(1-.12*u*droop),h=y+rise*Math.sin(Math.min(1,u*1.1)*1.7)-droop*L*.62*u*u,W=w*.5,dip=-.18*w;for(let s=-1;s<=1;s++){const p=[x+co*d-si*W*s,h+(s?dip*Math.abs(s):0),z+si*d+co*W*s],up=[-co*(.25-.9*u)*.9-si*s*.35,.8,-si*(.25-.9*u)*.9+co*s*.35],l=Math.hypot(...up);vert(b,p,up.map(v=>v/l),[u,.5+s*.5],hex(t),[.45,0])}}
  for(let i=0;i<n;i++)for(let s=0;s<2;s++){const e=st+i*3+s;b.i.push(e,e+3,e+4,e,e+4,e+1)}}
 const POT=[0xc96f55,0x1f6d6e,0xe8dcc8,0xb5432f];
-function plant(x,y,z,s=3){solid(x-.55,y,z-.55,x+.55,y+.72,z+.55);const L=new T.LatheGeometry([[.36,0],[.42,.03],[.5,.2],[.56,.5],[.6,.62],[.64,.64],[.64,.72],[.57,.72],[.55,.64],[0,.64]].map(p=>new T.Vector2(p[0],p[1])),20);force=[.5,0];geo('solid',L,x,y,z,POT[Math.floor(R()*3)]);force=[1,0];geo('solid',cylG(.55,.55,.03,14),x,y+.63,z,0x2e1d14);force=null;
- const h=s*.42,lean=rr(-.12,.12),l2=rr(-.12,.12);for(let k=0;k<9;k++){const u=k/9,v=(k+1)/9;geo('plank',cylG(.085-.03*v+.014,.085-.03*u,h/9,8,true),x+lean*u*h,y+.62+h*(u+v)/2,z+l2*u*h,0xa88a68,{f:[.9,0],us:[.3,.1]})}
- const n=s>3.4?13:10,o=R()*6;for(let k=0;k<n;k++){const u=k/n;frond('frond',x+lean*h,y+.62+h*(.97+.03*(k%3)),z+l2*h,o+k*2.4,s*(.44+.1*R()),s*(k%3==0?.26:.13)*rr(.8,1.2),k%3==0?.5:rr(.75,1.15),s*.17,[0xffffff,0xe6f0d8,0xd2e8d8][k%3])}
- for(let k=0;k<5;k++){const a=k*1.257+o,q=.36;for(const e of[0,1.4])card('fern',[x+Math.cos(a)*q-Math.cos(a+e)*.35,y+.6,z+Math.sin(a)*q-Math.sin(a+e)*.35],[Math.cos(a+e)*.7,0,Math.sin(a+e)*.7],[0,.62,0],0xffffff,{n:[0,1,0]})}}
+/* most of the pots are only pots now. in a few of them something dry is still standing */
+let nPl=0;function plant(x,y,z,s=3){const q=nPl++;solid(x-.55,y,z-.55,x+.55,y+.72,z+.55);const L=new T.LatheGeometry([[.36,0],[.42,.03],[.5,.2],[.56,.5],[.6,.62],[.64,.64],[.64,.72],[.57,.72],[.55,.64],[0,.64]].map(p=>new T.Vector2(p[0],p[1])),20);force=[.6,0];geo('solid',L,x,y,z,[0xb4aa98,0x9a9c94,0xc0b8a8][q%3]);force=[1,0];geo('solid',cylG(.55,.55,.03,14),x,y+.6,z,0x3a3026);force=null;
+ for(let k=0;k<5;k++){const a=k*1.9+q;geo('plain',shp.b5,x+Math.cos(a)*.3,y+.62,z+Math.sin(a)*.3,[0x4a3e30,0x5a4a38,0xc8c2b2][k%3],{s:[.05,.02,.04],r:[0,a,0]})}
+ if(q%3)return;const h=s*.42,lean=rr(-.16,.16),l2=rr(-.16,.16);for(let k=0;k<9;k++){const u=k/9,v=(k+1)/9;geo('plank',cylG(.085-.03*v+.014,.085-.03*u,h/9,8,true),x+lean*u*h,y+.62+h*(u+v)/2,z+l2*u*h,0x8a7a62,{f:[.9,0],us:[.3,.1]})}
+ for(let k=0;k<6;k++)frond('frond',x+lean*h,y+.62+h*(.97+.03*(k%3)),z+l2*h,q+k*1.07,s*.3,s*.02,2.6,s*.12,[0xb89a5a,0xa8864a,0x9a7c48][k%3])}
 const leaf=(k,x,y,z,s)=>{};
 const wallX=(m,x,z0,z1,y0,y1,ds=[],dh=4.6,t)=>{let a=z0;for(const[p,q]of ds){if(p>a)box(m,x-.15,y0,a,x+.15,y1,p,t);box(m,x-.15,y0+dh,p,x+.15,y1,q,t);a=q}if(z1>a)box(m,x-.15,y0,a,x+.15,y1,z1,t)};
 const wallZ=(m,z,x0,x1,y0,y1,ds=[],dh=4.6,t)=>{let a=x0;for(const[p,q]of ds){if(p>a)box(m,a,y0,z-.15,p,y1,z+.15,t);box(m,p,y0+dh,z-.15,q,y1,z+.15,t);a=q}if(x1>a)box(m,a,y0,z-.15,x1,y1,z+.15,t)};

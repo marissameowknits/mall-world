@@ -5,7 +5,8 @@ uniform vec4 uPo;uniform float uPm;
 uniform vec3 uCam;uniform vec3 uFog;uniform vec2 uFN;uniform float uPass,uH,uT,uMir,uRefl;uniform vec2 uRes;uniform vec3 uF;
 uniform sampler2D tRefl;uniform samplerCube tEnv;uniform vec3 uDk;
 /* lights that have gone out, from a line onwards */
-float dk(float x){return 1.-uDk.z*.985*smoothstep(-.7,.7,(x-uDk.x)*uDk.y);}
+uniform vec4 uBl[8];uniform int uBn;uniform float uSd;
+float dk(vec3 w){float k=(1.-uDk.z*.985*smoothstep(-.7,.7,(w.x-uDk.x)*uDk.y))*uSd;for(int i=0;i<8;i++){if(i>=uBn)break;vec4 b=uBl[i];vec2 q=w.xz-b.xy;if(b.z<0.)q.x*=.22;float r=abs(b.z);/* a whole section of the main hall, or one round patch */k*=1.-b.w*(1.-smoothstep(r*(b.z<0.?.6:.3),r*1.06,length(q)));}return k;}
 vec3 lin(vec3 c){return c*c*(c*.305306+.682171)+c*.0125229;}
 void portal(vec3 w){if(uPm<.5)return;float dz=w.z-uCam.z;vec2 p=uCam.xy+(w.xy-uCam.xy)*((uPo.w-uCam.z)/dz);bool i=dz>0.&&(uCam.z>uPo.w-.12||p.x>uPo.x&&p.x<uPo.y&&abs(p.y)<uPo.z);if(i==(uPm>1.5))discard;}
 vec3 fogged(vec3 c,float d){float f=clamp((d-uFN.x)/(uFN.y-uFN.x),0.,1.);return mix(c,uFog,1.-exp(-f*f*3.2));}`;
@@ -180,9 +181,9 @@ c+=min(sS,vec3(9.));
 #endif
 }
 else c+=al*me*E*.7;
-gl_FragColor=vec4(min(fogged(c,D),vec3(24.))*dk(vW.x),1.);}`;
+gl_FragColor=vec4(min(fogged(c,D),vec3(24.))*dk(vW),1.);}`;
 SH.picV='varying vec3 vW,vN;varying vec2 v;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}';
-SH.pic=SH.head+`varying vec3 vW,vN;varying vec2 v;uniform sampler2D tMap;uniform vec3 uGain;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 c=lin(texture2D(tMap,v).rgb)*uGain;vec3 r=textureLod(tEnv,reflect(-V,vN),3.2).rgb;c+=r*(.03+.4*pow(1.-clamp(dot(vN,V),0.,1.),5.))*step(uPass,.5);gl_FragColor=vec4(fogged(c,D)*dk(vW.x),1.);}`;
+SH.pic=SH.head+`varying vec3 vW,vN;varying vec2 v;uniform sampler2D tMap;uniform vec3 uGain;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 c=lin(texture2D(tMap,v).rgb)*uGain;vec3 r=textureLod(tEnv,reflect(-V,vN),3.2).rgb;c+=r*(.03+.4*pow(1.-clamp(dot(vN,V),0.,1.),5.))*step(uPass,.5);gl_FragColor=vec4(fogged(c,D)*dk(vW),1.);}`;
 /* the cinema screen: an old print that has been run too many times */
 SH.screen=SH.head+`varying vec2 v;uniform sampler2D tV,tL;uniform float uM,uV,uFade;
 float h1(float n){return fract(sin(n*91.7)*4375.85);}float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -205,7 +206,7 @@ c*=lin(texture2D(tMap,vU).rgb);
 #ifdef NEON
 vec3 V=normalize(uCam-vW);float f=abs(dot(normalize(vN),V));c=c*2.4+vec3(1.)*pow(f,3.)*max(max(c.r,c.g),c.b)*.9;
 #endif
-gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7)*dk(vW.x),1.);}`;
+gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7)*dk(vW),1.);}`;
 SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f*.8+vec3(.004,.007,.0068))/a,a);}`;
 /* water: clear when you look straight down, deeper in colour the further you look along it, with rings around whatever floats in it */
 SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];
@@ -221,7 +222,7 @@ float ck=1.;vec3 dc=uDeep;
 #ifdef POOLS
 {int k=int(clamp((-26.-vW.x)/24.,0.,5.99));ck=uPk[k];dc*=uPb[k];}
 #endif
-float Tr=exp(-uClear*ck*.7/max(V.y,.12)),al=clamp(1.-Tr*(1.-F),0.,1.);vec3 c=(dc*(1.-F)*(1.-Tr)+r*F*1.1)/max(al,.01);gl_FragColor=vec4(fogged(c,D)*dk(vW.x),al);}`;
+float Tr=exp(-uClear*ck*.7/max(V.y,.12)),al=clamp(1.-Tr*(1.-F),0.,1.);vec3 c=(dc*(1.-F)*(1.-Tr)+r*F*1.1)/max(al,.01);gl_FragColor=vec4(fogged(c,D)*dk(vW),al);}`;
 /* moving things, lit from the probe grid */
 SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform vec3 uTop,uSide,uBot;
 #include <common>
@@ -294,7 +295,7 @@ SH.airB='precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 p
 /* how bright the view is overall, followed slowly the way eyes do */
 SH.eye='precision highp float;uniform sampler2D t,o;uniform float k;void main(){float s=0.;for(int y=0;y<8;y++)for(int x=0;x<8;x++){vec2 u=(vec2(float(x),float(y))+.5)/8.;s+=log(clamp(dot(texture2D(t,u).rgb,vec3(.25,.6,.15)),.004,3.));}s=exp(s/64.);float p=texture2D(o,vec2(.5)).r;gl_FragColor=vec4(p>0.?mix(p,s,k):s,0.,0.,1.);}';
 /* the final picture: air and corners, glow, eyes, film */
-SH.comp='precision highp float;varying vec2 v;uniform sampler2D t,b;uniform float ex,bl,tm,gr,asp;uniform vec3 wb;\n#ifdef AIR\nuniform sampler2D tA,tE;uniform float hz,key;uniform vec2 px;'+SH.dep+'\n#endif\n'+`
+SH.comp='precision highp float;varying vec2 v;uniform sampler2D t,b;uniform float ex,bl,tm,gr,asp,sat;uniform vec3 wb;\n#ifdef AIR\nuniform sampler2D tA,tE;uniform float hz,key;uniform vec2 px;'+SH.dep+'\n#endif\n'+`
 vec3 cv(vec3 c){return(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);}
 vec3 film(vec3 c){const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);return clamp(mix(B*cv(A*c),cv(c),.6),0.,1.);}
 void main(){vec3 c=texture2D(t,v).rgb;
@@ -307,7 +308,7 @@ vec4 a=texture2D(tA,v);
 float lm=max(c.r,max(c.g,c.b));vec3 ao=mix(pow(vec3(a.a),vec3(.94,1.,1.05)),vec3(1.),smoothstep(.8,2.2,lm));c=c*ao+a.rgb*hz;c*=clamp(pow(key/max(texture2D(tE,vec2(.5)).r,.01),.22),.84,1.2);
 #endif
 c+=texture2D(b,v).rgb*bl;c*=ex*wb;vec2 q=(v-.5)*vec2(min(asp,1.25),1.);c*=1.-dot(q,q)*.62-pow(dot(q,q),2.)*.55;c=film(c*1.5);
-float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c*=mix(vec3(.93,1.,1.09),vec3(1.025,1.,.965),smoothstep(0.,.42,l));c=clamp(c,0.,1.);
+float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,sat);c*=mix(vec3(.94,1.015,1.03),vec3(1.,1.008,.97),smoothstep(0.,.42,l));c=clamp(c,0.,1.);
 c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));float n=fract(sin(dot(gl_FragCoord.xy+tm*37.,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)*gr,1.);}`;
 /* last step on a computer: smooth the stair steps that are left, then bring back fine detail */
 SH.edge='precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 px;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}void main(){vec3 m=texture2D(t,v).rgb,a=texture2D(t,v+vec2(-.5,-.5)*px).rgb,b=texture2D(t,v+vec2(.5,-.5)*px).rgb,c=texture2D(t,v+vec2(-.5,.5)*px).rgb,d=texture2D(t,v+vec2(.5,.5)*px).rgb;float A=L(a),B=L(b),C=L(c),D=L(d),M=L(m),lo=min(M,min(min(A,B),min(C,D))),hi=max(M,max(max(A,B),max(C,D)));vec3 o=m;if(hi-lo>max(.045,hi*.13)){vec2 e=vec2((C+D)-(A+B),(A+C)-(B+D));e=clamp(e/(min(abs(e.x),abs(e.y))+max((A+B+C+D)*.03,.008)),-6.,6.)*px;vec3 r=.5*(texture2D(t,v-e/6.).rgb+texture2D(t,v+e/6.).rgb),s=r*.5+.25*(texture2D(t,v-e*.5).rgb+texture2D(t,v+e*.5).rgb);float S=L(s);o=S<lo||S>hi?r:s;}else{vec3 n=texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb+texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb;o=clamp(m+(m*4.-n)*.11,0.,1.);}gl_FragColor=vec4(o,1.);}';

@@ -20,7 +20,7 @@ function seatBring(yaw,half){const L=seats[zoneNow];if(!L)return false;let b=nul
 /* the ones that stand about in the offices and hallways are nowhere at all until you look away */
 const park=m=>{m.co=0;m.gl=0;m.x=m.hx=4000;m.z=m.hz=4000;mPose(m,0);mPut(m)};
 /* how far off they keep, and how often one is there when you look back */
-const CZ={halls:{near:8,far:25,stop:6.4,drop:42,p:.5},office:{near:6,far:20,stop:4.6,drop:34,p:.75},food:{near:5,far:14,stop:4,drop:24,p:.8},cine:{near:5,far:14,stop:4,drop:24,p:.85},water:{near:5.5,far:19,stop:4.4,drop:30,p:.7},beach:{near:5,far:15,stop:4,drop:26,p:.6}};
+const CZ={wind:{near:9,far:30,stop:7.5,drop:48,p:1},con:{near:10,far:32,stop:8,drop:50,p:1},halls:{near:8,far:25,stop:6.4,drop:42,p:.5},office:{near:6,far:20,stop:4.6,drop:34,p:.75},food:{near:5,far:14,stop:4,drop:24,p:.8},cine:{near:5,far:14,stop:4,drop:24,p:.85},water:{near:5.5,far:19,stop:4.4,drop:30,p:.7},beach:{near:5,far:15,stop:4,drop:26,p:.6}};
 for(const k in CZ)MAV[k]=()=>false;MAV.con=MAV.con||(()=>false);MAV.cine=x=>x<45.4;MAV.beach=(x,z)=>x>48.5&&x<67;
 function seatInit(put,J){const U_=[OUT.mens[0],OUT.casual[0],OUT.mens[2],OUT.casual[2],OUT.denim[1],OUT.mens[1],OUT.casual[4],OUT.mens[4],OUT.denim[0]],SKN=[0xe6ded0,0xd9cbb8,0xcdbda6,0xe0d6c8,0xbfae98];let q=0;
  for(const s of J.spots.sit||[]){const k=s[5],L=seats[s[4]]=seats[s[4]]||[];if(k==3)for(const e of[-.62,.62])for(const f of[0,Math.PI]){const r=s[3]+f;L.push([s[0]+Math.cos(s[3])*e,s[1],s[2]-Math.sin(s[3])*e,r])}else for(let n=k==5?4:1;n--;)L.push([s[0]-Math.sin(s[3])*.02,s[1]+(k==5?.12:0),s[2]-Math.cos(s[3])*.02,s[3]])}
@@ -28,7 +28,7 @@ function seatInit(put,J){const U_=[OUT.mens[0],OUT.casual[0],OUT.mens[2],OUT.cas
  seats.beach=(seats.beach||[]);for(let i=0;i<7;i++)seats.beach.push([34+2.2*i,6.36,i%2?44:20.5+.2*i,Math.PI,0,1]);
  const add=(zn,n,x={})=>{if(!seats[zn]||!seats[zn].length)return;for(let i=0;i<n;i++){const o=i%4==3?bareM(SKN[q%5]):U_[q%9],s=seats[zn][(i*37+11)%seats[zn].length];put([s[0],s[1],s[2],0,s[3]],o,{zn,k:STH+3,kd:4,mi:i%6==5?1:0,wr:.25+.1*(q%4),sk:SKN[q++%5],...x})}};
  add('food',8,{n2:15});add('cine',9,{n1:2.2,n2:13});add('office',5,{n1:3.2,n2:18});add('con',6,{n1:3.5,n2:22});add('beach',2,{lie:1,n1:3,n2:24,k:LIE+2});
- const st=(zn,y,n)=>{for(let i=0;i<n;i++){const o=q%3==0?bareM(SKN[q%5]):U_[(q*2)%9];put([4000,y,4000,0,0],o,{zn,rv:1,wr:.3,sk:SKN[q++%5]})}};st('halls',0,2);st('office',6,2);st('food',0,1);st('water',0,2);st('beach',6,1);st('cine',6,1);
+ const st=(zn,y,n)=>{for(let i=0;i<n;i++){const o=q%3==0?bareM(SKN[q%5]):U_[(q*2)%9];put([4000,y,4000,0,0],o,{zn,rv:1,wr:.3,sk:SKN[q++%5]})}};st('halls',0,2);st('wind',0,2);st('con',0,2);st('office',6,2);st('food',0,1);st('water',0,2);st('beach',6,1);st('cine',6,1);
  /* somebody else on the canal */
  for(const i of[1,4]){const o=i==1?U_[0]:bareM(SKN[2]),m=new T.Mesh(mGeo(o.b,STH+3),mannMat(o,.3,SKN[i%5]));ride[i].g.add(m);m.position.set(0,.235,-.5);riders.push({m,i,o,seen:0})}}
 const riders=[];

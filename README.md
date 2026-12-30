@@ -25,6 +25,21 @@ Nobody follows you around. Nothing touches you, there is no timer, there is noth
 
 The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Café tables, chairs, umbrellas, and a coffee cart fill the floor in front of Brightwell's. There are signs that hang from the galleries, massage chairs, armchairs to wait in, a sales island under a grey cloth, a mop somebody left, and a set for photos with Santa that nobody came to take down. Every store name and sign in the game is made up.
 
+## Each time around
+
+The mall gets a little more wrong every time you come back to the main hall, from either end of the loop or from any of the other places:
+
+- **Light:** the ceiling lamps left on are cold, with dark stretches between them. With each return, another section of the main hall has gone out.
+- **Gates:** more of the open stores are shut and dark. One never closes with you inside.
+- **The balcony:** at first one figure stands at the rail upstairs, looking down. Later there are dozens.
+- **The line:** a line of people waits outside a store that closed years ago. Look away, and all of them have turned to you.
+- **Escalators:** some of the time they have stopped. You can still walk up.
+- **The empty one:** once in a while every light is on, every gate is down, and nobody is anywhere.
+
+About half of the stores are gone for good. Some are closed off with drywall. Some have paper over the glass and a light on behind it, and the outline of whoever stands there moves to the pane next to you while you look away. Others are stripped to the walls with one thing left inside: a chair facing the wall, a circle of chairs, a birthday table, a hallway that looks 90 feet long and isn't.
+
+Now and then the lights go out behind you. You find out when you turn around, and then they come back on one at a time.
+
 ## The department stores
 
 Each one has two floors joined by a pair of escalators, one up and one down. In Vesper's they stopped years ago.
@@ -98,7 +113,7 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 | `tex/pics.jpg` | The eight posters, four pictures each, made in Blender from the same MakeHuman model |
 | `source/` | The scripts that build everything above |
 
-The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. Each kind of store has its own front, fixtures, and signs, and small things left behind by whoever was just there. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, doll store, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
+The open stores have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. Each kind of store has its own front, fixtures, and signs, and small things left behind by whoever was just there. The main hall has 12 of them and the skate rental. The winding hall has the two open department stores and eight more: a bakery, a bookstore, a bridal shop, the doll store, an eye care store, a furniture store, a photo lab, and a watch shop, plus a TV store and an arcade. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 
