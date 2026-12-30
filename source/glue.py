@@ -67,10 +67,11 @@ fd=re.sub(r"const setStalls=.*","const setStalls=n=>stalls.forEach(([a,b,i])=>{c
 for a,b in[("['Wok This Way',","['Golden Wok',"),("['Hot Dog Forever',","['Boardwalk Dogs',"),("['Big Soup',","['Soup & Salad',"),("['Corn',","['Roasted Corn',"),("['Orange Something',","['China Garden',"),("['Slice',","['Napoli Pizza',"),("['The Usual',","['Burger Grill',"),("['Cinnamon Situation',","['Cinnamon Rolls',"),("['Potato 2',","['Baked Potatoes',"),("['Sushi, Maybe',","['Sakura Sushi',"),("['Taco Thursday',","['Taco Fiesta',"),("['Cold Cone',","['Frosty Cone',"),
  ("cap=['Number 4','Number 4 again','The big one','What she\\'s having'],pr=['$3.07','a secret','$0','later','your shoes','yes']","cap=['Combo 1','Combo 2','Combo 3','Kids meal'],pr=['$3.99','$4.49','$5.25','$2.79','$6.50','$3.25']"),("k==3&&!q?s+\"'s\":s","s")]:fd=r(fd,a,b)
 g=open('g1_boot.js').read().replace('/*PLACES*/',places)
-import base64
+import base64,gzip
+gz=lambda b:b if b[:2]==b'\x1f\x8b' else gzip.compress(b,9,mtime=0)
 for a,b in(('mall','site/data/mall-data.json'),('people','site/data/people-data.json')):
     q=f'site/data/{a}.bin'
-    if os.path.exists(q):open(b,'w').write('"'+base64.b64encode(open(q,'rb').read()).decode()+'"');os.replace(q,f'out/{a}_site.bin')
+    if os.path.exists(q):open(b,'w').write('"'+base64.b64encode(gz(open(q,'rb').read())).decode()+'"');os.replace(q,f'out/{a}_site.bin')
 sz={}
 for d,_,fs in os.walk('site'):
     for f in fs:

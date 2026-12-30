@@ -34,9 +34,27 @@ vK=cir.rgb*cir.rgb*uEM;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 SH.fs=SH.head+`
-varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform float uEM;
+uniform sampler2D tNoise;uniform float uFine;varying vec3 vW,vN,vC,vL,vK;varying vec2 vU,vLm,vRM;varying float vId;uniform float uEM;
 #ifdef TEXD
 uniform sampler2D tMap;
+#endif
+#ifdef MTX
+/* mannequins: a picture of slopes and shade, printed or woven cloth, and worn paint */
+uniform sampler2D tMn;uniform vec4 uFb[3];uniform vec3 uP2[3];uniform float uRib,uWear;uniform vec3 uTop,uSide,uBot;
+float ln_(float x,float a,float b){float w=fwidth(x)*.75+1e-4;x=fract(x);return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x))+smoothstep(a-w,a+w,x-1.);}
+vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+vec3 cloth(vec4 fb,vec2 q,vec3 a,vec3 b,float D){float t=fb.x;vec3 c=a;vec2 p=q/fb.y;
+if(t>.5&&t<1.5){float u=ln_(p.x,.08,.44),v=ln_(p.y,.08,.44),tw=.5+.5*sin((q.x+q.y)*2100.)*(1.-smoothstep(.8,2.,D));c=mix(c,b,u*.46+(tw-.5)*u*.2);c=mix(c,b,v*.46-(tw-.5)*v*.2);c=mix(c,vec3(.72,.66,.5),(ln_(p.x,.68,.715)+ln_(p.y,.68,.715))*.5);c=mix(c,a*.25,(ln_(p.x,.9,.94)+ln_(p.y,.9,.94))*.35);}
+else if(t>1.5&&t<2.5){float x=fb.w>.75&&fb.z<.5?p.y:fb.z>.5?(p.x+p.y):p.y;c=mix(c,b,ln_(x,.0,.36));}
+else if(t>2.5&&t<3.5){float k=0.;for(int i=0;i<2;i++){vec2 g=fract(p+float(i)*.5)-.5;float d=length(g),w=fwidth(p.x)+fwidth(p.y);k=max(k,1.-smoothstep(.17-w,.17+w,d));}c=mix(c,b,k);}
+else if(t>3.5&&t<4.5){c=mix(c,b,ln_(p.x,.46,.54)*(.5+.3*sin(q.y*2400.)*(1.-smoothstep(.5,1.5,D))));}
+else if(t>4.5&&t<5.5){float z=abs(fract(p.x)-.5)*2.,s=.5+.5*sin((q.y/.0065+z*1.7)*6.2832),f=1.-smoothstep(1.2,4.5,D);float n=textureLod(tNoise,q*3.1,log2(D*2.+1.)).r;c=mix(c,b,mix(.42,s,f*.8)*.75+(n-.5)*.5);}
+else if(t>5.5&&t<6.5){vec2 g=floor(p),f=fract(p)-.5,h=h2(g);vec2 o=f-(h-.5)*.34;float an=h.x*6.28,ca=cos(an),sa=sin(an),R=length(o),A=atan(o.y,o.x)+an,w=fwidth(p.x)+fwidth(p.y)+.01;float S_=.7+.5*h.y;vec2 l=mat2(ca,-sa,sa,ca)*o;float lf=1.-smoothstep(.9-w*4.,1.1+w*4.,length((l-vec2(.3*S_,.02))/vec2(.16,.055)))+1.-smoothstep(.9-w*4.,1.1+w*4.,length((l+vec2(.24*S_,.12))/vec2(.13,.05)));c=mix(c,mix(vec3(.05,.12,.06),a,.25),clamp(lf,0.,1.)*.8);float pt=(.105+.095*pow(abs(cos(A*2.5)),.55))*S_,fl=1.-smoothstep(pt-w,pt+w,R);c=mix(c,b*(.75+.5*R/max(pt,.01))*mix(vec3(1.),vec3(1.05,.8,.8),step(.6,h.y)),fl);c=mix(c,vec3(.75,.5,.12),1.-smoothstep(.045*S_-w,.045*S_+w,R));}
+else if(t>6.5){float s=.5+.5*sin((q.x+q.y*.8)*2900.),f=1.-smoothstep(.7,2.2,D);float n=textureLod(tNoise,q*vec2(1.9,.5)+.2,log2(D+1.)).g;c=a*(.82+.36*n)*mix(1.,.72+.5*s,f);c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.7,1.8,1.9),smoothstep(.45,.85,n)*.3);}
+if(fb.z>.5&&fb.z<1.5&&t<1.5){float f=1.-smoothstep(1.4,4.2,D),y=q.y/.0078+abs(fract(q.x/.0072)-.5)*1.15,s=.5+.5*cos(y*6.2832),e=smoothstep(.0,.16,abs(fract(q.x/.0072)-.0)*(1.-fract(q.x/.0072))*4.);c*=1.-(1.-s*.62-.38*e)*.5*f-.05;}
+else if(fb.z>1.5){float n=textureLod(tNoise,q*9.,log2(D*3.+1.)).b-.5;c*=1.+n*.35;}
+else if(t<6.5){float s=sin(q.x*3600.)*sin(q.y*3600.);c*=1.+.09*s*(1.-smoothstep(.5,1.6,D));}
+return c;}
 #endif
 #ifdef NRM
 uniform sampler2D tNrm;uniform vec3 uMat;/* bump, roughness scale, reflectivity */
@@ -47,7 +65,6 @@ uniform sampler2D tLm;
 uniform sampler2D tLk;
 #endif
 #endif
-uniform sampler2D tNoise;uniform float uFine;
 #if defined(POOL)||defined(PUDDLE)
 uniform sampler2D tWater;
 #endif
@@ -59,6 +76,15 @@ void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;
 if(D<2.2){float h=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(h>(D-.7)/1.5)discard;}
 #endif
 vec3 al=lin(vC);float ro=vRM.x,me=vRM.y;vec3 N=normalize(vN);
+#ifdef MTX
+vec3 mt=texture2D(tMn,vU).xyz;float mao=mt.z;int mk=int(vId+.5);
+if(D<17.){vec2 ms=(mt.xy*255.-127.5)/127.5;ms*=1.25;ms/=max(1.,length(ms)/.96);float mz=sqrt(max(1.-dot(ms,ms),.04));vec3 dx=dFdx(vW),dy=dFdy(vW);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 a=cross(dy,N),b=cross(N,dx),t=a*ux.x+b*uy.x,bt=a*ux.y+b*uy.y;float iv=inversesqrt(max(max(dot(t,t),dot(bt,bt)),1e-16));N=normalize(N*mz+(t*ms.x+bt*ms.y)*iv*(1.-smoothstep(10.,17.,D)));}
+if(mk==1)al=cloth(uFb[0],vLm,al,lin(uP2[0]),D);else if(mk==2)al=cloth(uFb[1],vLm,al,lin(uP2[1]),D);else if(mk==5)al=cloth(uFb[2],vLm,al,lin(uP2[2]),D);
+else if(mk==3){if(uRib>.5){float f=1.-smoothstep(1.6,5.,D),s=.5+.5*cos(vLm.x/.0088*6.2832);al*=1.-.42*(1.-s)*f-.08;}else al*=1.+.07*sin(vLm.x*3600.)*sin(vLm.y*3600.)*(1.-smoothstep(.5,1.6,D));}
+else if(mk==0){/* paint: yellowed, scuffed, and chipped down to the plaster */float g=textureLod(tNoise,vLm*.9+uWear*.7,log2(D+1.)).r,g2=textureLod(tNoise,vLm*3.7+.3,log2(D*2.+1.)).g,g3=textureLod(tNoise,vLm*vec2(9.,2.)+.6,log2(D*3.+1.)).b;al*=1.-uWear*.34*smoothstep(.42,.75,g);al*=mix(vec3(1.),vec3(1.,.93,.79),uWear*.8*smoothstep(.3,.7,g2));float ch=smoothstep(.735,.755,g2*.62+g*.38+uWear*.085)*step(.45,uWear);al=mix(al,vec3(.17,.155,.135),ch*.85);ro=mix(.3+.25*uWear*g3,.95,ch);al*=1.-.25*uWear*smoothstep(.62,.7,g3);}
+al*=mix(.62,1.,mao);
+#endif
+
 #ifdef CARD
 vec4 tx=texture2D(tMap,vU);if(tx.a<.42)discard;al*=lin(tx.rgb);if(dot(N,V)<-.2)N=-N;
 #else
@@ -72,10 +98,12 @@ vec3 wa=abs(vN);vec2 wq=wa.y>wa.x&&wa.y>wa.z?vW.xz:wa.x>wa.z?vW.zy:vW.xy;float w
 #ifdef CLOTH
 cl=1.;
 #endif
-#ifdef PID
+#ifdef MTX
+cl=mk==1||mk==2||mk==3||mk==5?1.:0.;
+#elif defined(PID)
 cl=(vId>.5&&vId<2.5)||(vId>4.5&&vId<5.5)?1.:0.;
 #endif
-#if defined(CLOTH)||defined(PID)
+#if (defined(CLOTH)||defined(PID))&&!defined(MTX)
 if(cl>.5&&D<5.){vec3 aw=abs(normalize(vN));vec2 q=aw.y>.75?vW.xz:aw.x>aw.z?vW.zy:vW.xy;float wv=sin(q.x*640.+sin(q.y*640.)*.6)*sin(q.y*640.);al*=1.+.13*wv*(1.-smoothstep(1.2,4.5,D));}
 #endif
 float f0=.04;if(me>.5)ro=mix(ro,.62,smoothstep(3.,20.,D));
@@ -93,7 +121,9 @@ if(D<30.){vec3 dx=dFdx(vW),dy=dFdy(vW);vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 a=cross
 if(dot(N,V)<0.&&gl_FrontFacing==false)N=-N;
 #endif
 vec3 E;
-#ifdef LM
+#ifdef MTX
+{float ny=N.y*uMir;E=(ny>0.?mix(uSide,uTop,ny*ny):mix(uSide,uBot,ny*ny))*mix(.3,1.,mao);}
+#elif defined(LM)
 vec3 l=texture2D(tLm,vLm).rgb;E=l*l*uEM;
 #ifdef CIRC
 vec3 k=texture2D(tLk,vLm).rgb;k*=k*uEM;E+=k.r*uF.x*vec3(.94,1.05,.9)+k.g*uF.y*vec3(1.08,1.,.84)+k.b*uF.z*vec3(.9,1.01,1.09);
@@ -125,6 +155,9 @@ sS*=1.-pk*.9;
 #endif
 }
 #endif
+#ifdef MTX
+sp*=mix(.25,1.,mao);
+#endif
 c=c*(1.-F*(1.-me))+sp*F*(1.-.55*ro*(1.-me));if(cl>.5)c+=al*E*pow(1.-nv,2.5)*.32;
 #ifdef NLS
 c+=min(sS,vec3(9.));
@@ -145,7 +178,7 @@ c*=lin(texture2D(tMap,vU).rgb);
 vec3 V=normalize(uCam-vW);float f=abs(dot(normalize(vN),V));c=c*2.4+vec3(1.)*pow(f,3.)*max(max(c.r,c.g),c.b)*.9;
 #endif
 gl_FragColor=vec4(fogged(c*uGain*uFl,D*.7),1.);}`;
-SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f+vec3(.02,.035,.034))/a,a);}`;
+SH.glass=SH.head+`varying vec3 vW,vN,vL;void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec3 N=normalize(vN);if(dot(N,V)<0.)N=-N;float f=.045+.95*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 r=textureLod(tEnv,reflect(-V,N),.6).rgb;float a=clamp(f*.9+.035,0.,.9);gl_FragColor=vec4((r*f*.8+vec3(.004,.007,.0068))/a,a);}`;
 /* water: clear when you look straight down, deeper in colour the further you look along it, with rings around whatever floats in it */
 SH.water=SH.head+`varying vec3 vW;uniform sampler2D tWater;uniform vec2 uFlow;uniform vec3 uDeep;uniform float uClear;uniform vec4 uRp[7];void main(){portal(vW);vec3 V=uCam-vW;float D=length(V);V/=D;vec2 p=vW.xz;
 vec2 a=texture2D(tWater,p*.16-uFlow*uT*.16).xy*2.-1.,b=texture2D(tWater,p*.37-uFlow*uT*.3+vec2(uT*.02,.3)).xy*2.-1.,e=texture2D(tWater,p*.055-uFlow*uT*.05+vec2(.4,uT*.008)).xy*2.-1.;vec2 n=(a*.5+b*.34+e*.5)*.5;
@@ -160,12 +193,18 @@ SH.dvs=`precision highp float;uniform vec3 uQo,uQs;varying vec3 vW,vN,vC,vL,vK;v
 uniform float uMir;
 #ifdef PID
 attribute float pid;uniform vec3 uPal[8];uniform float uHide;varying float vRY;
+#ifdef MTX
+attribute vec2 u2;
+#endif
 #else
 attribute vec4 nrm;attribute vec4 col;
 #endif
 void main(){vec3 transformed;vec3 objectNormal;
 #ifdef PID
 transformed=position;objectNormal=normal;int k=int(pid+.5);vC=uPal[k];vRM=vec2(k==0?.5:k==3?.5:k==4?.34:.92,0.);vId=pid;vRY=(k==0||k==1||k==3)?1.:0.;
+#ifdef MTX
+vRY=0.;vRM=vec2(k==0?.34:k==4?.5:k==6?.3:k==7?.5:.9,k==6?1.:0.);
+#endif
 #else
 transformed=position*uQs+uQo;objectNormal=nrm.xyz;vC=col.rgb;vRM=vec2(nrm.w,col.a);vId=0.;
 #endif
@@ -176,7 +215,11 @@ mat4 M=modelMatrix;
 #ifdef USE_INSTANCING
 M=M*instanceMatrix;
 #endif
-vec4 w=M*vec4(transformed,1.);vW=w.xyz;vN=normalize(mat3(M)*objectNormal);vec3 n=vN;n.y*=uMir;vL=n.y>0.?mix(uSide,uTop,n.y*n.y):mix(uSide,uBot,n.y*n.y);vK=vec3(0.);vU=vec2(0.);vLm=vec2(0.);gl_Position=projectionMatrix*viewMatrix*w;}`;
+vec4 w=M*vec4(transformed,1.);vW=w.xyz;vN=normalize(mat3(M)*objectNormal);vec3 n=vN;n.y*=uMir;vL=n.y>0.?mix(uSide,uTop,n.y*n.y):mix(uSide,uBot,n.y*n.y);vK=vec3(0.);vU=vec2(0.);vLm=vec2(0.);
+#ifdef MTX
+vU=uv;vLm=u2;
+#endif
+gl_Position=projectionMatrix*viewMatrix*w;}`;
 SH.dfs=SH.fs.replace('void main(){',`#ifdef PID
 varying float vRY;uniform float uHide;
 #endif

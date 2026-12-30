@@ -7,7 +7,12 @@ cp fonts/font.json out/font.json
 [ -x bake ] || gcc -O3 -march=native -ffast-math -o bake bake.c -lm -lpthread
 python3 tex.py
 python3 art.py
-python3 people.py
+# the mannequins are made separately (see mannequins/README.md), so their finished files are reused here
+python3 - <<'P'
+import base64,glob,gzip,json,shutil
+open('out/people.bin','wb').write(gzip.decompress(base64.b64decode(json.load(open('../data/people-data.json')))));shutil.copy('../data/people.json','out/people.json')
+for f in glob.glob('../tex/mn_*.jpg'):shutil.copy(f,'out/')
+P
 cat w0_core.js w1_con.js w1b_store.js w2_dept.js w3_rest.js w6_wind.js w7_anchor.js w8_more.js w9_detail.js w10_dream.js w11_bright.js w12_rooms.js w13_market.js w5_dyn.js w4_out.js > world.js
 python3 build.py
 python3 prep.py

@@ -96,5 +96,7 @@ for q in('art','prod'):
 import shutil,glob
 for f in glob.glob('tex/*'):
     if os.path.basename(f) not in('tile_n_.jpg',):shutil.copy(f,'site/tex/')
+import glob
+for f in glob.glob('out/mn_*.jpg'):shutil.copy(f,'site/tex/'+os.path.basename(f))
 shutil.copy('out/people.bin','site/data/people.bin');shutil.copy('out/people.json','site/data/people.json');shutil.copy('people.js','site/people.js')
 print(os.popen('du -sh site; ls -laS site/tex | head -12').read())
