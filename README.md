@@ -1,6 +1,6 @@
 # Mall World
 
-A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court, in white hallways that never stop, in an office floor that repeats forever, and in a maze of tiled pools, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
+A first-person roller skating game set inside the giant mall that shows up in dreams. You skate the yellow wooden floors, ride a swan through an abandoned drugstore, get lost in an endless food court, in white hallways that never stop, in an office floor that repeats forever, and in a maze of tiled pools, sit down in a food court chair, pick up a pay phone, and climb through four department stores: Vesper's, which is abandoned and has flickering lights, and three that are still open, Brightwell's, Hollis & Grant, and Weldon's.
 
 The mall is one big circle. The main hall connects at both ends to a winding hall of stores, 446 m (about 1,460 feet) long, with stretches where the lights are failing or already off. Keep skating in either direction and you come back around to where you started. There are no exits and no outside. Every ceiling is closed, and no window or painted sky shows whether it is day or night.
 
@@ -44,6 +44,16 @@ Nobody follows you around. Nothing touches you, there is no timer, there is noth
 
 The main hall takes its feel from two real malls: Marketplace Mall in Henrietta, New York (white ceilings edged with bulbs, pink and blue-gray tile, black railings, a blue pool with a footbridge) and the Great Mall near San Jose, California (open steel trusses). The middle of the hall is 18 m wide and open to a roof 17 m up, with a clear view of Vesper's 120 m away. A clock with four lit faces hangs over the fountain, and hand carts, a photo booth, and coin rides stand along the sides. Café tables, chairs, umbrellas, and a coffee cart fill the floor in front of Brightwell's. There are signs that hang from the galleries, massage chairs, armchairs to wait in, a sales island under a grey cloth, a mop somebody left, and a set for photos with Santa that nobody came to take down. Every store name and sign in the game is made up.
 
+Some things are only a little wrong, and they never move:
+
+- Two stores next to each other on the winding hall are the same store, down to every jar in the window.
+- The directory by the skate rental shows a fifth department store with no name, and the red dot that says "You are here" is inside it.
+- One of the four faces of the big clock runs backward, numbers and all.
+- One bench faces the wall.
+- One kind of drink machine sells only white cans.
+- Two of the coat lockers have the same number.
+- On floor 3 there are three drinking fountains, each lower than the one before, and seven doors in a row, one of them slightly too small.
+
 ## The department stores
 
 Each one has two floors joined by a pair of escalators, one up and one down. In Vesper's they stopped years ago.
@@ -63,9 +73,32 @@ Every escalator comes as a pair, with the one going up on your right when you fa
 
 ## Elevators
 
-There are two in the main hall, one at each end. The doors open when you come close, and if the car is on the other floor it comes to you first. Inside there is a plate with a round button for each floor. On a phone you tap it. On a computer you can also press the number on the keyboard. The doors close, the sign over the door counts, and they open on the floor you picked.
+There are two in the main hall, one at each end, and they stop at three floors. The doors open when you come close, and if the car is on the other floor it comes to you first. Inside there is a plate with a round button for each floor. On a phone you tap it. On a computer you can also press the number on the keyboard. Beside each door hangs a felt board with loose white letters that lists what is on every floor. Next to the 3 there is nothing. The doors close, the sign over the door counts, and they open on the floor you picked.
 
-More floors can be added later. The list is `FLOORS` in `source/g10_lift.js`, and one line there adds the button, the sign, and the doors. The new floor itself is built in `source/w1_con.js`.
+More floors can be added later. The list is `FLOORS` in `source/g10_lift.js`, and one line there adds the button, the sign, and the doors. The new floor itself needs a builder of its own. `source/w21_third.js` is a good one to start from.
+
+## Floor 3
+
+Red carpet from wall to wall, office ceiling tiles, and fluorescent lights, about 3,500 square meters (38,000 square feet) of it. The elevators are the only way in. The stores up here have fronts and lit white signs with no names on them, and nobody has moved in. No mannequins stand here either.
+
+- **The open floor:** the same column and the same light, over and over, with a white desk and a telephone in front of one elevator.
+- **The sunken square:** three carpeted steps down on every side, and one plant in the middle.
+- **The rooms:** six empty rooms in a row with their doorways in one line, so you can see from one end to the other. One doorway is not quite in line.
+- **The narrow hallway:** behind the stores. It starts about 1.6 m (5 feet 4 inches) wide and gets narrower every few steps, down to about 1 m (3 feet 4 inches).
+
+## Things to do
+
+A button appears when you stand in front of something you can use. Nothing is counted, nothing is kept, and you can walk away at any time.
+
+| What | Where | What happens |
+| --- | --- | --- |
+| Pay phones | Main hall, winding hall, and the desk on floor 3 | You pick up the receiver and somebody types to you on the small screen, the way old text telephones worked. GA means "go ahead" |
+| Record bins | Spindle Records and Sound Station | You take out one sleeve after another. There are 20 of them. Sooner or later one has you on it |
+| Chairs, sofas, benches | Everywhere, including the cinema | You sit down and look around |
+| Massage chairs | Main hall | The same, with a gentle shake. Reduce Motion turns the shake off |
+| Photo booth | Main hall | Four photos of you on a strip |
+| Gumball and vending machines | Main hall and winding hall | A gumball rolls out, or a can drops |
+
 
 ## The other places
 
@@ -106,12 +139,14 @@ The page has to be served this way. A double click on `index.html` will not load
 | Faster | Shift | Fast button |
 | Jump | Space | Jump button |
 | Ride a swan | E | Button that appears beside a swan |
-| Pick a floor in the elevator | 1 or 2 | Buttons on the plate |
+| Pick a floor in the elevator | 1, 2, or 3 | Buttons on the plate |
+| Use a phone, chair, record bin, or machine | E | Button that appears in front of it |
+| Stop using it | E again, or walk away | The button again, or the left thumb |
 | Map | M | Map button |
 
 ## Accessibility
 
-The game has no sound, so nothing is missed without it. Flicker is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on. Reduce Motion also turns off the power failures, the lights that go out one by one, and the toys that are still moving when you look back. The elevator doesn't shake, and its light fades instead of cutting out. The cinema film has no sound and no words. It does have short bright flashes, about one a second at most, in its portrait scene.
+The game has no sound, so nothing is missed without it. Flicker is limited in speed, and it becomes a slow fade when the device has Reduce Motion turned on. Reduce Motion also turns off the power failures, the lights that go out one by one, and the toys that are still moving when you look back. The elevator doesn't shake, and its light fades instead of cutting out. The cinema film has no sound and no words. It does have short bright flashes, about one a second at most, in its portrait scene. The photo booth has four soft flashes, more than a second apart, and Reduce Motion makes them very faint.
 
 ## What is inside
 
@@ -124,7 +159,7 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 | `tex/pics.jpg` | The eight posters, four pictures each, made in Blender from the same MakeHuman model |
 | `source/` | The scripts that build everything above |
 
-The stores have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. Each kind of store has its own front, fixtures, and signs, and small things left behind by whoever was just there. The main hall has 28 of them and the skate rental, all open. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, doll store, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
+The stores have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. Each kind of store has its own front, fixtures, and signs, and small things left behind by whoever was just there. The main hall has 28 of them and the skate rental, all open. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, doll store, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. The plain walls in between have lit display cases, coat lockers, a community board, drinking fountains, benches, staff doors, pay phones, and drink machines. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 
@@ -161,4 +196,4 @@ npm install
 bash build.sh
 ```
 
-`build.sh` draws the textures, builds the mall, traces the light (about half an hour on two cores), and writes the finished site to `source/site/`.
+`build.sh` draws the textures, builds the mall, traces the light (about 40 minutes on two cores), and writes the finished site to `source/site/`.

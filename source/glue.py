@@ -105,7 +105,19 @@ lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') an
 lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g9_things.js').read()+open('g10_lift.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g9_things.js').read()+open('g10_lift.js').read()+open('g11_use.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+# things that you can use
+js=r(js,"al=S.ride>=0?'Hop off':nb>=0?'Ride the swan':''","al=S.ride>=0?'Hop off':nb>=0&&!US.on?'Ride the swan':useLabel()")
+js=r(js,"function act(){if(busy||mode!='play')return;","function act(){if(busy||mode!='play')return;if(S.ride<0&&(US.on||nearBoat()<0)&&useAct())return;")
+js=r(js,"lean*=.9;if(K.Space||K.tj)act()}\n else{","lean*=.9;if(K.Space||K.tj)act()}\n else if(US.on)useMove(dt,f,r);\n else{")
+js=r(js,"let ey=S.y;for(const c of conv)","let ey=S.y-(US.sit?.42:0);for(const c of conv)")
+# floor 3
+js=r(js,"const ZK=Object.keys(Z)","Z.third={n:'Floor 3',b:[-26,-60,26,60],y:24,amb:[.2,.17,.16],sp:[11,24,-42,1.57],l:2};const ZK=Object.keys(Z)")
+js=r(js,"const zoneOf=()=>{","const zoneOf=()=>{if(S.y>18)return'third';")
+js=r(js,"h=ph+142*s+60","h=ph+226*s+92");js=r(js,"for(const l of[0,1]){const oy=l*(ph+30)+26,","for(const l of[0,1,2]){const oy=l==2?ph+112*s+88:l*(ph+30)+26,");js=r(js,"g.fillText(l?'Upstairs':'Downstairs',4,oy-6)","g.fillText(['Downstairs','Upstairs','Floor 3'][l],4,oy-6+(l==2?34*s:0))")
+js=r(js,"if(k=='wind'||k!='con'&&a.l!=l)continue;","if(k=='wind'||k=='con'?l>1||k=='wind':a.l!=l)continue;")
+js=r(js,"if(k!='con'&&k!='dept'&&k!='river'&&!AK.includes(k)){const cz=","if(k!='con'&&k!='dept'&&k!='river'&&k!='third'&&!AK.includes(k)){const cz=")
+js=r(js,"&&zoneNow!='dept'&&zoneNow!='water')==!!l)","&&zoneNow!='dept'&&zoneNow!='water'?zoneNow=='third'?2:1:0)==l)")
 js,n=re.subn(r"for\(const e of lifts\)if\([^;]*?<1\)warp\(away\(\)\);",'',js);assert n==1
 js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapZ=(x,y,z)=>inPool(x,z,y)&&lpDz(x)?z+400:z,mapX=(x,y,z)=>inPool(x,z,y)?lpX('water',x):y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),mapZ(x,y,z),.02))if(b[1]<y&&b[4]>y")
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
@@ -142,6 +154,7 @@ h1{font-size:clamp(60px,12.5vw,150px);line-height:.9;margin:0 0 .16em;color:#fff
 #liftn{min-width:64px;padding:5px 8px;text-align:center;border-radius:5px;background:#080607;color:#ff8a4c;font:700 26px/1.1 "Courier New",monospace;box-shadow:inset 0 0 0 1px #0008}
 #hud #lift button{width:64px;height:64px;padding:0;border-radius:50%;background:#e6e3d8;color:#1b1c1c;font:700 26px/1 Arial,sans-serif;box-shadow:0 0 0 5px #5d6161,0 2px 5px 5px #0005;-webkit-backdrop-filter:none;backdrop-filter:none}
 #hud #lift button.sel{background:#ffb75f;box-shadow:0 0 0 5px #5d6161,0 0 18px 6px #ffae5088}#hud #lift button:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.using #act,.touch.using #act{bottom:max(26px,env(safe-area-inset-bottom))}.using #jump,.using #run{display:none!important}.touch.using #act{left:auto;right:max(22px,env(safe-area-inset-right));transform:none;bottom:max(44px,env(safe-area-inset-bottom))}
 #liftk{color:#1b1c1c;font-size:13px}#liftk:empty{display:none}.touch #lift{top:auto;transform:none;bottom:calc(max(34px,env(safe-area-inset-bottom)) + 96px)}
 @media(max-height:480px){.touch #lift{right:200px;bottom:max(20px,env(safe-area-inset-bottom));flex-direction:row}#lift div{flex-direction:row-reverse}}
 .lid{background:#050606}#map{background:#050606d9}

@@ -67,6 +67,6 @@ function buildScene(){
  /* the film */
  rtFilm=new T.WebGLRenderTarget(Q.lvl>1?1024:640,Q.lvl>1?448:280,{type:T.HalfFloatType});screenM=new T.Mesh(new T.PlaneGeometry(27.4,12.2),new T.ShaderMaterial({vertexShader:SH.quadW,fragmentShader:SH.screen,uniforms:{...U,tV:{value:null},tL:{value:rtFilm.texture},uM:{value:1},uV:{value:0},uFade:{value:1}}}));screenM.position.set(37.8,13.2,-9);screenM.rotation.y=HP;G.cine.add(screenM);
  /* food stands */
- designs();J.spots.stalls.forEach(([x,z1,z2,ry,i])=>{const f=(w,h,z,y,X)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0xffffff}));m.position.set(X,y,z);m.rotation.y=ry;G.food.add(m);return m};stalls.push([f(9.6,1.17,z1,4.63,x),f(10.6,1.75,z2,3.15,x-.2),i])});setStalls(0);lapInit(J);mvInit(J);liftInit(J);groupInit();
+ designs();J.spots.stalls.forEach(([x,z1,z2,ry,i])=>{const f=(w,h,z,y,X)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0xffffff}));m.position.set(X,y,z);m.rotation.y=ry;G.food.add(m);return m};stalls.push([f(9.6,1.17,z1,4.63,x),f(10.6,1.75,z2,3.15,x-.2),i])});setStalls(0);lapInit(J);mvInit(J);liftInit(J);groupInit();useInit(J);
 }
 let motesM;/* what makes rings on the water: six boats and the fountain */const RP={value:[...Array(7)].map((_,i)=>new T.Vector4(0,0,i<6?.16:.1,i<6?.6:3.2))};const lily=[];
