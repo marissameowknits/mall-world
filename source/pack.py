@@ -2,6 +2,23 @@ import json,numpy as np,zlib,os,sys
 from PIL import Image
 d=json.load(open('out/world.json'));pk=json.load(open('out/pack.json'));raw=np.fromfile('out/world.bin',np.uint8);f32=lambda o,n:raw[o:o+n*4].view('<f4')
 E=np.fromfile('/tmp/light.bin','<f4');nv,nt,npb=pk['nv'],pk['texels'],pk['np'];Ev=E[:nv*6].reshape(-1,6);Et=E[nv*6:nv*6+nt*6].reshape(-1,6);Ep=E[nv*6+nt*6:].reshape(npb,18);EM=5.
+# a few points of the back wall in the doll store sit under a paper stripe or behind the sign, where no light falls. they take the light of the points beside them
+def stripes():
+    h=d['spots'].get('dhouse')
+    if not h:return
+    ix,iz,mx,mz=h['f'];T=[]
+    for m,v in zip(d['mesh'],pk['v0']):
+        if m['z']!='wind' or m['m']!='wall':continue
+        P=f32(m['p'],m['nv']*3).reshape(-1,3);N=f32(m['n'],m['nv']*3).reshape(-1,3);dx,dz=P[:,0]-mx,P[:,2]-mz;A=14+ix*dx+iz*dz;B=-iz*dx+ix*dz
+        k=np.where((np.abs(A-22)<.02)&(np.abs(B)<5.6)&(P[:,1]>2.8)&(P[:,1]<3.95)&(N[:,0]*ix+N[:,2]*iz<-.9))[0]
+        for i in k:T.append((v+i,B[i],P[i,1]))
+    if not T:return
+    T=np.array(T);I=T[:,0].astype(int);Y=np.round(T[:,2],1);L=Ev[I,:3].sum(1);n=0
+    for y in set(Y):
+        q=np.where(Y==y)[0];md=np.median(L[q]);bad=q[L[q]<.45*md];ok=q[L[q]>=.45*md]
+        for j in bad:Ev[I[j]]=Ev[I[ok[np.argsort(np.abs(T[ok,1]-T[j,1]))[:4]]]].mean(0);n+=1
+    print('wall points relit',n,'of',len(I))
+stripes()
 enc=lambda a:np.round(np.sqrt(np.clip(a/EM,0,1))*255).astype(np.uint8)
 os.makedirs('site/data',exist_ok=True);os.makedirs('site/tex',exist_ok=True)
 buf=bytearray()

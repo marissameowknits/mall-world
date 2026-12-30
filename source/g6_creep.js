@@ -37,7 +37,7 @@ function riderStep(){for(const r of riders){const g=ride[r.i].g,p=g.position,x=p
 /* Down in the hallways and up in the offices they go out one row at a time, from far away, coming towards you, and stop just short.
    Everywhere else the power fails for a moment, and when it is back everyone near you has turned around */
 let pw=1,ev=null,evT=34+R()*22,nCut=0;U.uDk={value:new T.Vector3(0,1,0)};
-const faceAll=()=>{for(const q of pics)if(q.p.distanceTo(cam.position)<20){q.s=1;q.m.geometry=picG[q.k+4]}for(const m of mann){if(m.zn!=zoneNow||Math.abs(m.y-S.y)>2.5&&m.kd!=4||Math.hypot(m.x-S.x,m.z-S.z)>17)continue;if(m.kd==4){const k=lookAt(m);if(k<0)continue;mPose(m,k)}else{m.r=Math.atan2(S.x-m.x,S.z-m.z);if(m.gl)continue;mPose(m,[0,0,7,8][R()*4|0])}m.co=1;m.cw=tt;mPut(m)}};
+const faceAll=()=>{for(const q of pics)if(q.p.distanceTo(cam.position)<20){q.s=3;q.m.geometry=picG[q.k+3*PN]}for(const m of mann){if(m.zn!=zoneNow||Math.abs(m.y-S.y)>2.5&&m.kd!=4||Math.hypot(m.x-S.x,m.z-S.z)>17)continue;if(m.kd==4){const k=lookAt(m);if(k<0)continue;mPose(m,k)}else{m.r=Math.atan2(S.x-m.x,S.z-m.z);if(m.gl)continue;mPose(m,[0,0,7,8][R()*4|0])}m.co=1;m.cw=tt;mPut(m)}};
 function dread(dt){const lp=LP[zoneNow];if(calm||!dt||!S){pw=1;U.uDk.value.z=0;ev=null;return}
  if(!ev){pw=1;U.uDk.value.z=0;evT-=dt;if(evT>0||S.ride>=0)return;
   if(lp){const d=-Math.sin(S.yaw);if(Math.abs(d)<.75)return;ev={k:1,t:0,d:d>0?1:-1,z:zoneNow,st:lp.L==24?2.4:3.3333};ev.e=S.x+ev.d*44;return}
@@ -65,12 +65,6 @@ function filmStep(dt){const near=S&&(zoneNow=='cine'||zoneNow=='con'&&S.y>5&&S.x
 const filmGhost=on=>{if(!on){ghost.visible=false;return}const x=S.x+1.15,z=S.z+.55;ghost.geometry=mGeo(0,7,0,0);ghost.position.set(x,Math.max(floorAt(x,z,S.y+1),S.y),z);ghost.rotation.y=Math.atan2(S.x-4-x,S.z-z);ghost.updateMatrixWorld();shine(ghost.material,x,S.y+1,z);ghost.visible=true};
 /* soft shadows under whoever stands nearest */
 function shades(P){const L=[];for(const m of mann){if(!m.m.visible||!G[m.zn].visible||G[m.zn].position.z)continue;const d=Math.hypot(m.x-P.x,m.z-P.z)+Math.abs(m.y-P.y)*2;if(d<16)L.push([d,m.x,m.y,m.z,m.kd==4?.7:1])}for(const s of stands)if(s.m){const p=s.o.position,d=Math.hypot(p.x-P.x,p.z-P.z);if(d<12)L.push([d+4,p.x,p.y,p.z,.3])}L.sort((a,b)=>a[0]-b[0]);const n=Math.min(Q.lvl>1?8:Q.lvl?5:0,L.length);let i=0;if(S&&S.ride<0&&mode!='title'&&Q.lvl)U.uCs.value[i++].set(S.x+Math.sin(S.yaw)*.1,S.y,S.z+Math.cos(S.yaw)*.1,.85);for(let k=0;k<n;k++)U.uCs.value[i++].set(L[k][1],L[k][2],L[k][3],L[k][4]*Math.min(1,(16-L[k][0])/3));U.uCn.value=i}
-/* ---------- the paintings ---------- */
-/* a few of the posters are portraits. the people in them look away, until you do */
-const pics=[],picG=[];
-function picInit(J){if(!TXR.pics)return;for(let k=0;k<8;k++){const g=new T.PlaneGeometry(1,1.5),u=g.attributes.uv,a=(k%4)/4,b=k<4?.5:0;for(let i=0;i<4;i++)u.setXY(i,a+.002+u.getX(i)*.246,b+.002+u.getY(i)*.496);picG.push(g)}
- (J.spots.pic||[]).forEach((p,i)=>{if(i%4!=1)return;const n=[Math.sin(p[3]),Math.cos(p[3])],q=probe(p[0]+n[0]*.6,p[1],p[2]+n[1]*.6,p[5]),m=new T.Mesh(picG[i%4],new T.ShaderMaterial({vertexShader:SH.picV,fragmentShader:SH.pic,uniforms:{...U,tMap:{value:TXR.pics},uGain:{value:q.s.clone().multiplyScalar(1.9)}}}));m.position.set(p[0]+n[0]*.042,p[1],p[2]+n[1]*.042);m.rotation.y=p[3];m.scale.setScalar(p[4]);m.matrixAutoUpdate=false;m.updateMatrix();G[p[5]].add(m);pics.push({m,k:(i>>2)%4,s:0,seen:0,p:m.position,zn:p[5]});m.geometry=picG[(i>>2)%4]})}
-function picStep(){const P=cam.position;for(const q of pics){const d=q.p.distanceTo(P);q.m.visible=d<40;if(d>40)continue;mS2.center.copy(q.p);mS2.radius=1.05;const v=fr_.intersectsSphere(mS2);if(v)q.seen=1;else if(q.seen){q.seen=0;q.s=R()<.55?1:0;q.m.geometry=picG[q.k+q.s*4]}}}
 /* ---------- the pools ---------- */
 /* the water takes its brightness from the room it lies in. rings run out from wherever you wade */
 let PBR=null;const PDEP=[1,.13,1,1.9,1,.5],RPL={x:0,z:0,a:0,t:0};

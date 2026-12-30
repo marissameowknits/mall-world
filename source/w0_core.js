@@ -29,7 +29,7 @@ function vert(b,p,n,u,c,q){if(XF){p=xfp(p);n=xfn(n)}if(GK&&b.m=='glow'){const k=
 /* one flat rectangle: P + a*A + b*B, a,b in 0..1; big ones get a light map, small ones light per corner */
 function rect(m,P,A,B,n,uv,t,o={}){m=mm(m);const z=par(o.g||cur),la=Math.hypot(...A),lb=Math.hypot(...B),c=[P[0]+(A[0]+B[0])/2,P[1]+(A[1]+B[1])/2,P[2]+(A[2]+B[2])/2],s=o.s!==undefined?o.s:seg(z,c[0],c[2]),q=o.f||fin(m,t);if(la<1e-4||lb<1e-4)return;
  if(!EMI[m]&&m!='glass'&&la>.55&&lb>.55&&la*lb>1.2&&!o.v&&z!='wind'){if(XF){P=xfp(P);A=xfn(A);B=xfn(B);n=xfn(n)}quads.push({m,z,s,P,A,B,n,la,lb,uv:[uv(0,0),uv(1,0),uv(0,1)],c:hex(t),q});return}
- const k=EMI[m]||m=='glass'?(GK?1.2:40):z=='wind'?(INT!==null?.6:1.1):1.6,na=Math.max(1,Math.ceil(la/k)),nb=Math.max(1,Math.ceil(lb/k)),b=batch(z,m,o.s===undefined&&INT!==null?INT:s),st=b.p.length/3,col=hex(t);
+ const k=EMI[m]||m=='glass'?(GK?1.2:40):z=='wind'?(INT!==null?.6:1.1):1.6,/* 13 rows on a store wall, so that none of them falls behind the trim and takes its color */W_=XF&&z=='wind'&&(Math.abs(la-5.6)<.01||Math.abs(lb-5.6)<.01),rw=l=>W_?(Math.abs(l-5.6)<.01?13:Math.max(1,Math.ceil(l/.6))):Math.max(1,Math.ceil(l/k)),na=rw(la),nb=rw(lb),b=batch(z,m,o.s===undefined&&INT!==null?INT:s),st=b.p.length/3,col=hex(t);
  for(let i=0;i<=na;i++)for(let j=0;j<=nb;j++){const a=i/na,d=j/nb;vert(b,[P[0]+A[0]*a+B[0]*d,P[1]+A[1]*a+B[1]*d,P[2]+A[2]*a+B[2]*d],n,uv(a,d),col,q)}
  const cx=A[1]*B[2]-A[2]*B[1],cy=A[2]*B[0]-A[0]*B[2],cz=A[0]*B[1]-A[1]*B[0],f=cx*n[0]+cy*n[1]+cz*n[2]>0;
  for(let i=0;i<na;i++)for(let j=0;j<nb;j++){const e=st+i*(nb+1)+j,l=e+nb+1;f?b.i.push(e,l,l+1,e,l+1,e+1):b.i.push(e,l+1,l,e,e+1,l+1)}}

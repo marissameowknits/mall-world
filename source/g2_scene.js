@@ -30,7 +30,7 @@ function buildScene(){
  for(const k in J.spots.anch){const a=J.spots.anch[k],w=a.well,e=a.way;MAV[k]=(x,z)=>x>w[0]&&x<w[2]&&z>w[1]&&z<w[3]||x>e[0]&&x<e[2]&&z>e[1]&&z<e[3];const q=a.gate;dbox[k]=new T.Box3(V3(q[0],-.1,q[1]),V3(q[2],4.3,q[3]))}dbox.bright=new T.Box3(V3(-4.55,0,PZ-.3),V3(6.45,4,PZ+.7));you.onBeforeRender=()=>{U.uPm.value=0};poseMann();
  /* swans */
  boatC=new T.CatmullRomCurve3([[0,-59.4],[0,-40],[0,-10],[2.9,-4.6],[3.15,0],[2.9,4.6],[0,10],[0,30],[.5,36.6],[2.6,38.1],[7,38.1],[10.4,38.9],[11.2,42],[11.2,62],[11.2,72],[11.9,84],[10.5,97],[11.8,110],[11.2,121],[11.2,129],[11.2,139.6]].map(p=>V3(p[0],-.3,p[1])),false,'centripetal');boatC.arcLengthDivisions=600;boatL=boatC.getLength();for(let i=0;i<6;i++){const g=thing('swan');D(g);ride.push({g,u:(i+.42)/6})}
- seatInit(put,J);picInit(J);
+ seatInit(put,J);picInit(J);dollInit(J);
  /* moving stairs */
  J.spots.esc.forEach(([x,z0,d,v=1,zn='con'])=>{const m=thing('step',0,31);G[zn].add(m);steps.push({m,x,z0,d,v,zn})});
  /* trains */

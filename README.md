@@ -17,7 +17,8 @@ A few more things go wrong on their own:
 
 - **The lights:** down in the hallways and up in the offices they go out one row at a time, from far away, coming toward you, and stop just short. Everywhere else the power fails for about two seconds now and then. When it is back, everyone near you has turned around.
 - **The mirrors:** most of them are honest. Some show somebody standing behind you, some show you without eyes, and a few show your back.
-- **The portraits:** about a quarter of the framed posters are paintings of people. They look away until you do.
+- **The posters:** every poster with people in it changes while you are not looking. First someone is missing, then everyone is gone, and then the people who come back are not right. The lit stands in the main hall have one on each side.
+- **The Dollhouse Shop:** about 270 dolls and doll heads sit in this store on the winding hall. Each one turns its head to you as soon as you can't see it. The big doll in the rocking chair doesn't stay in her chair. The dollhouse on the table has this same store inside it, with someone very small standing where you stand.
 - **Cinema 8:** plays an original one-minute film made with the mall's own mannequins. When it ends, the screen shows the room you are standing in, and who is behind you.
 
 Nobody follows you around. Nothing touches you, there is no timer, there is nothing to collect, and no text appears while you skate. The only buttons on screen are the map, pause, and the skating controls.
@@ -94,9 +95,10 @@ The game has no sound, so nothing is missed without it. Flicker is limited in sp
 | `data/` | The mall model, its baked light, your skater, the mannequins, and the shadow figure |
 | `tex/` | Surface textures, light maps, signs, product packaging, and the folds and creases of the mannequins' clothes |
 | `film/` | The cinema film, as MP4 and WebM |
+| `tex/pics.jpg` | The eight posters, four pictures each, made in Blender from the same MakeHuman model |
 | `source/` | The scripts that build everything above |
 
-The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, toy store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
+The open stores in the main hall have linoleum or carpet floors, tile ceilings, stocked shelves, checkouts, and stockroom doors. Each kind of store has its own front, fixtures, and signs, and small things left behind by whoever was just there. The winding hall adds the two open department stores and 41 more storefronts. Nineteen of those are open and lit: a bakery, bookstore, bridal and formal shop, candy store, card shop, doll store, drugstore, eye care store, furniture store, gift shop, lamp store, pet store, photo lab, record store, shoe store, sporting goods store, TV and stereo store, watch shop, and an arcade. The rest are gated or shuttered for the night. Every product, sign, and texture is drawn by code in `source/`. The mannequins start from the free [MakeHuman](https://github.com/makehumancommunity/makehuman) body model (CC0). Their clothes, and the shirts, coats, and dresses on the racks, were cut in code and draped with Blender's cloth simulator. Those scripts are in `source/mannequins/`.
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 

@@ -73,7 +73,11 @@ import base64,gzip
 gz=lambda b:b if b[:2]==b'\x1f\x8b' else gzip.compress(b,9,mtime=0)
 for a,b in(('mall','site/data/mall-data.json'),('people','site/data/people-data.json')):
     q=f'site/data/{a}.bin'
-    if os.path.exists(q):open(b,'w').write('"'+base64.b64encode(gz(open(q,'rb').read())).decode()+'"');os.replace(q,f'out/{a}_site.bin')
+    if os.path.exists(q):
+        z=gz(open(q,'rb').read());h=len(z)//2 if a=='mall' else len(z)# the mall comes in two halves: one file may not be over 32 MB
+        for n,(i,j) in enumerate([(0,h),(h,len(z))]):
+            if j>i:open(b.replace('.json','2.json') if n else b,'w').write('"'+base64.b64encode(z[i:j]).decode()+'"')
+        os.replace(q,f'out/{a}_site.bin')
 sz={}
 for d,_,fs in os.walk('site'):
     for f in fs:
@@ -101,7 +105,7 @@ lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') an
 lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
 js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapZ=(x,y,z)=>inPool(x,z,y)&&lpDz(x)?z+400:z,mapX=(x,y,z)=>inPool(x,z,y)?lpX('water',x):y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),mapZ(x,y,z),.02))if(b[1]<y&&b[4]>y")
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
