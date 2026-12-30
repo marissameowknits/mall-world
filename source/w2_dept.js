@@ -45,7 +45,7 @@ storey(0,4.2,0);storey(6,3.7,1);INT=null;
 for(const[a,b,c,d]of[[X0,Z0,-wellX,Z1],[wellX,Z0,X1,Z1],[-wellX,Z0,wellX,wz0],[-wellX,wz1,wellX,Z1]])box('x',a,4.22,b,c,6,d,0,{hide:1});
 box('wall',-wellX-.02,4.2,wz0,-wellX,6,wz1,0xf0ede4,air);box('wall',wellX,4.2,wz0,wellX+.02,6,wz1,0xf0ede4,air);box('wall',-wellX,4.2,wz1,wellX,6,wz1+.02,0xf0ede4,air);box('wall',-wellX,4.2,wz0-.02,wellX,6,wz0,0xf0ede4,air);
 for(const s of[-1,1]){solid(s*wellX-.05,6,wz0,s*wellX+.05,7.05,wz1);pipe('plain',[s*wellX,7.05,wz0],[s*wellX,7.05,wz1],.035,CH);for(let z=wz0;z<wz1-.2;z+=2.06){rod('plain',s*wellX,6,z,7.05,.02,CH);box('glass',s*wellX-.008,6.08,z+.05,s*wellX+.008,6.96,z+2,0xffffff,air)}}solid(-wellX,6,wz1-.05,wellX,7.05,wz1+.05);pipe('plain',[-wellX,7.05,wz1],[wellX,7.05,wz1],.035,CH);box('glass',-wellX+.05,6.08,wz1-.01,wellX-.05,6.96,wz1+.01,0xffffff,air);
-esc(-1.28,-74,-1,{dead:1,clean:1,c:0x6d7070});esc(1.28,-74,-1,{dead:1,clean:1,c:0x6d7070});
+escPair(0,-74,-1,{dead:1,c:0x7c8080,c2:0x767a7a,b:0x8a8880,u:0x9a988e,side:.4,rail:CH});
 /* the mall entrance: bulkhead, grille half down, the gate track */
 box('wall',X0,0,-60.6,-14,4.2,-60.1,W);box('wall',14,0,-60.6,X1,4.2,-60.1,W);box('wall',-14,0,-60.6,-8,4.2,-60.2,W);box('wall',8,0,-60.6,14,4.2,-60.2,W);box('wall',-14,4.2,-60.62,14,6,-60.16,W,{air:1});for(const s of[-1,1]){box('plain',X1*s,0,-60.62,8*s,.12,-60.6,blk,air);for(let k=0;k<6;k++){if((k+s)%4==2)continue;const a=8.6+k*2.7;box('slat',a*s,.12,-60.62,(a+2.6)*s,2.95,-60.6,0xeeebe2,{air:1})}}solid(X0,4.22,-60.4,X1,12,-60);box('stone',-8,-.3,-60.6,8,0,-59.9,0xb8b2a4,{skip:['y-']});
 for(let k=0;k<9;k++)geo('plain',new T.CylinderGeometry(.055,.055,15.9,8,1,true,0,PI),0,4.16-k*.09,-60.3,0x9a9a94,{r:[HP,0,HP],f:[.4,1]});for(const s of[-1,1])box('plain',7.94*s,0,-60.36,8*s,4.2,-60.24,0x9a9a94,air);
@@ -103,7 +103,7 @@ for(const[x,z]of[[-4.6,-70],[4.4,-63.6],[-20,-86]])tab(x,z,1.6,.8,U,x*.01);for(c
 for(const[x,z,s]of[[-22,-72.4,1],[-21.3,-72.9,0],[9.6,-97.6,1],[22.8,-96,0],[-3.7,-90.6,1]])carton(x,z,U,.52,.4,.46,z,s);
 for(const[x,z]of[[17.4,-94],[-19.6,-66]]){geo('plain',cylG(.16,.13,.3,18,true),x,U+.15,z,0xd8d4c8);geo('plain',new T.CircleGeometry(.145,18),x,U+.22,z,0x2a3634,{r:[-HP,0,0],f:[.04,0]});flat_('oldvct',x-1.3,U+.012,z-1,x+1.3,z+1,0x7f7766,.004)}
 for(let i=0;i<70;i++){const x=rr(-25,25),z=rr(-99,-61);if(Math.abs(x)<2.9&&z>-87&&z<-73)continue;i%2?geo('wall',boxG(rr(.05,.2),.014,rr(.05,.18)),x,U+.012,z,0xbdb5a2,{r:[0,R()*3,0]}):geo('plain',new T.PlaneGeometry(.2,.28,2,2),x,U+.016,z,[0xe8e2d0,0xd8d0bc][i%4>>1],{r:[-HP,0,R()*6],f:[.9,0]})}
-print_(wtx('SECOND FLOOR CLOSED|thank you',300,70,'#f2efe4','#15120e'),0,1.12,-73.74,0,1.5,.35);geo('plain',boxG(1.56,.4,.02),0,1.12,-73.76,0x6a6c6a);for(const e of[-.68,.68])rod('plain',e*.35,0,-73.76,1.1,.014,CH);
+print_(wtx('SECOND FLOOR CLOSED|thank you',300,70,'#f2efe4','#15120e'),0,1.12,-72.36,0,1.5,.35);geo('plain',boxG(1.56,.4,.02),0,1.12,-72.38,0x6a6c6a);for(const e of[-.6,.6]){rod('plain',e,0,-72.38,1.1,.014,CH);geo('plain',cylG(.15,.17,.025,20),e,.013,-72.38,0x5a5c5a)}solid(-.72,0,-72.45,.72,1.3,-72.3);
 INT=null;
 spots.tubes=[0,1,2].map(c=>TRO.filter(t=>t[3]==c).map(t=>[t[0],t[1]-.014,t[2],0]));
 /* mannequins: some stand where the departments were, some wait together */

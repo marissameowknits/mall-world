@@ -26,7 +26,7 @@ The main hall takes its feel from two real malls: Marketplace Mall in Henrietta,
 
 ## The department stores
 
-Each one has two floors joined by escalators. The escalators in the three open stores run, one up and one down.
+Each one has two floors joined by a pair of escalators, one up and one down. In Vesper's they stopped years ago.
 
 | Store | Where | What is inside |
 | --- | --- | --- |
@@ -35,9 +35,11 @@ Each one has two floors joined by escalators. The escalators in the three open s
 | Hollis & Grant | On the winding hall, just past the other end of the main hall | Cosmetics, fragrance, fine jewelry, handbags, shoes, men's suits, and sleepwear downstairs. Women's clothing, fitting rooms, bed and bath, dining tables, china, lamps, frames, and customer service upstairs |
 | Weldon's | About halfway around the winding hall | Appliances, televisions, tools, toys, bicycles, clothing, and shoes downstairs. Mattresses, bedroom and living room furniture, bedding, curtains, rugs, housewares, luggage, a portrait studio, and a credit counter upstairs |
 
-## The stairs
+## Stairs and escalators
 
-The stairs are built to the proportions that public buildings in the United States use: steps about 17 cm (6.7 inches) high and 30 cm (12 inches) deep, a landing halfway up, and rails on both sides that begin before the first step. The bridges over the canal have ten steps on each side. The aisles in the cinema climb 17 cm at a time instead of half a meter. The low space under every escalator is closed off, the way it is in a real mall. The wide steps that lead down into the pools have no rails in some rooms.
+The stairs are built to the proportions that public buildings in the United States use: steps about 17 cm (6.7 inches) high and 30 cm (12 inches) deep, a landing halfway up, and rails on both sides that begin before the first step. The bridges over the canal have ten steps on each side. The aisles in the cinema climb 17 cm at a time instead of half a meter. There are five bridges in the main hall, spaced so that none of them crowds an escalator or another bridge. The wide steps that lead down into the pools have no rails in some rooms.
+
+Every escalator comes as a pair, with the one going up on your right when you face it. They rise at 30 degrees, run flat for the first and last steps, and have ribbed plates, yellow combs, glass sides, black handrails, a red stop button, and a small green or red light that shows which end to use. The space underneath is closed off where it is too low to walk. There is a pair at each end of the main hall and a pair in each department store.
 
 ## The other places
 

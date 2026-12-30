@@ -1,7 +1,4 @@
 /* ---------- what a real mall has and nobody looks at ---------- */
-/* low space under the bottom of an escalator is closed off, with a door for the mechanic */
-function escBase(x,z0,d,t){const f=k=>Math.max(0,.5*k-.84),T0=1.7,T1=5.9;for(const s of[-1,1])sheet('plain',8,2,(u,v)=>{const k=T0+(T1-T0)*u;return{p:[x+s*.845,f(k)*v,z0+d*k],n:[s,0,0]}},t,{f:[.42,.2]});const z1=z0+d*T1,h=f(T1);box('plain',x-.845,0,z1-.03,x+.845,h,z1+.03,t,{air:1,f:[.42,.2]});for(const[a,b]of[[2.2,3.4],[3.4,4.6],[4.6,5.9]])solid(x-.84,0,z0+d*a,x+.84,f(b),z0+d*b);
- const o=on_(x,0,z1,d>0?0:PI);o.g(boxG(.78,1.72,.02),0,.9,.035,t);for(const e of[-.4,.4])o.g(boxG(.02,1.76,.03),e,.9,.035,0x6a7070);o.g(boxG(.82,.02,.03),0,1.78,.035,0x6a7070);for(let k=0;k<7;k++)o.g(boxG(.5,.018,.012),0,.32+k*.05,.05,0x4a5050);o.g(cylG(.014,.014,.03,8),.3,.95,.055,CST,{r:[HP,0,0]});o.p(paper('escm',120,44,(g,w,h)=>{fill(g,'#e8e6de',w,h);g.fillStyle='#3a3a3c';g.textAlign='center';fit(g,'Staff only',w/2,30,w-20,24)}),0,1.5,.047,.24,.09)}
 /* signs that hang from the gallery and tell you where things are */
 function wayfind(x,y,z,ry,rows){const o=on_(x,y,z,ry),n=rows.length,H=.3*n+.12,W=2.5;for(const e of[-W/2+.2,W/2-.2])o.g(shp.rod,e,H/2+.35,0,0x3a3e42,{s:[.012,.7,.012]});o.g(rbG(W,H,.09,.02),0,0,0,0x23303c);o.g(boxG(W+.03,.035,.11),0,H/2+.01,0,0xc4c8c4);o.g(boxG(W+.03,.035,.11),0,-H/2-.01,0,0xc4c8c4);
  for(const s of[0,1]){const c=paper('wf'+rows.join()+s,520,Math.round(520*H/W),(g,w,h)=>{fill(g,'#23303c',w,h);rows.forEach((r,i)=>{const[t,a]=r,A=s?({l:'r',r:'l'}[a]||a):a,Y=(i+.5)*h/n;g.fillStyle='#f4f1e6';g.textAlign=A=='r'?'right':'left';g.textBaseline='middle';const L=h/n*.62;g.save();g.translate(A=='r'?w-34:34,Y);g.rotate(A=='l'?PI:A=='r'?0:A=='u'?-HP:HP);g.lineWidth=5;g.strokeStyle='#f0b64a';g.beginPath();g.moveTo(-L*.34,0);g.lineTo(L*.34,0);g.moveTo(L*.08,-L*.26);g.lineTo(L*.36,0);g.lineTo(L*.08,L*.26);g.stroke();g.restore();fit(g,t,A=='r'?w-68:68,Y+2,w-100,L*.95,'700')});g.textBaseline='alphabetic'});const k=on_(...o.at(0,0,0),ry+s*PI);k.p(c,0,0,.047,W-.04,H-.03,{em:.8})}}
@@ -37,12 +34,11 @@ function realMore(){cur='con';LK=null;GK=null;INT=null;
  photoSet(-5.9,-41,HP);/* it looks across at the canal */
  /* somewhere to wait: four chairs, a rug, a table with nothing on it */
  {const x=6.1,z=-41;box('loop',x-2,.0,z-2.4,x+2,.014,z+2.4,0x4a5a60,{air:1,top:1});box('plain',x-2.03,0,z-2.43,x+2.03,.01,z+2.43,0x2a3236,{air:1,top:1});lounge(x-1.15,0,z-1.2,HP-.5,0x7a5a3a);lounge(x+1.15,0,z-1.25,-HP+.4,0x7a5a3a);lounge(x-1.2,0,z+1.2,HP+.45,0x7a5a3a);lounge(x+1.2,0,z+1.15,-HP-.5,0x7a5a3a);solid(x-.45,0,z-.45,x+.45,.42,z+.45);geo('plain',cylG(.46,.46,.03,36),x,.42,z,0x3a2a20,{f:[.25,0]});geo('plain',cylG(.05,.05,.38,14),x,.22,z,0x2a2a2c);geo('plain',cylG(.26,.28,.02,28),x,.012,z,0x2a2a2c);lamp(x,2.8,z,0xffe6c4,4.6,.3)}
- for(const z of[-18.1,-16.6,-15.1])massage(-8.25,z,HP);
- islandShut(-6,21,HP);mopUp(6.6,8.4,-.7);
- for(const[x,z,d]of[[-3.9,-14,-1],[3.9,14,1]])escBase(x,z,d,0xb4bcbe);cur='dept';for(const x of[-1.28,1.28])escBase(x,-74,-1,0xb8b6ac);cur='con';
+ for(const z of[-18.1,-16.6,-15.1])massage(8.25,z,-HP);
+ islandShut(-6,21,HP);mopUp(7.7,2.2,-.7);
  /* signs over the way, by both escalators and under both bridges */
- wayfind(-6.6,3.6,-12.6,0,[['Food Court','r'],['Swim Center','l'],['Cinema 8  Offices  Beach','u']]);wayfind(6.6,3.6,12.6,PI,[['Hallways','l'],['Skate Rental','r'],['Cinema 8  Offices  Beach','u']]);for(const x of[-6.6,6.6]){wayfind(x,4.55,-29,0,[["Vesper's",'d'],['Swan Boats','d']]);wayfind(x,4.55,29,PI,[["Brightwell's",'d'],['More mall','d']])}
- for(const[x,z]of[[-6.6,-12.6],[6.6,12.6]])for(const e of[-1.05,1.05])rod('plain',x+e,4.2,z,16.6,.006,0x3a3e42);
+ wayfind(-5.18,3.75,-11.2,0,[['Food Court','r'],['Swim Center','l'],['Cinema 8  Offices  Beach','u']]);wayfind(5.18,3.75,11.2,PI,[['Hallways','l'],['Skate Rental','r'],['Cinema 8  Offices  Beach','u']]);for(const x of[-6.6,6.6]){wayfind(x,4.55,-29,0,[["Vesper's",'d'],['Swan Boats','d']]);wayfind(x,4.55,29,PI,[["Brightwell's",'d'],['More mall','d']])}
+ for(const[x,z]of[[-5.18,-11.2],[5.18,11.2]])for(const e of[-1.05,1.05])rod('plain',x+e,4.2,z,16.6,.006,0x3a3e42);
  /* alarms on the piers, a red cabinet on every fourth, small things on the ceiling over the walkways */
  for(let i=1;i<=9;i++)for(const s of[-1,1])for(const l of[0,1]){const z=-60+12*i,y=l*6,o=[13.69*s,y,z,-s*HP];if(i%2)alarm(...o);else if((i/2+(s>0?1:0)+l)%2==0)hose(...o)}
  for(const s of[-1,1])for(const y of[5.5,11.5]){for(let z=-57.5;z<58;z+=5){const x=(y>6?10.6:11.2)*s;geo('plain',cylG(.045,.045,.012,12),x,y-.006,z,0xd8dcd8);geo('plain',cylG(.009,.013,.045,6),x,y-.03,z,0xc4c8c4);geo('plain',cylG(.022,.022,.004,10),x,y-.055,z,0xc4c8c4)}

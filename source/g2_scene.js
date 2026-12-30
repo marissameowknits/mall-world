@@ -32,7 +32,7 @@ function buildScene(){
  boatC=new T.CatmullRomCurve3([[0,-59.4],[0,-40],[0,-10],[2.9,-4.6],[3.15,0],[2.9,4.6],[0,10],[0,30],[.5,36.6],[2.6,38.1],[7,38.1],[10.4,38.9],[11.2,42],[11.2,62],[11.2,72],[11.9,84],[10.5,97],[11.8,110],[11.2,121],[11.2,129],[11.2,139.6]].map(p=>V3(p[0],-.3,p[1])),false,'centripetal');boatC.arcLengthDivisions=600;boatL=boatC.getLength();for(let i=0;i<6;i++){const g=thing('swan');D(g);ride.push({g,u:(i+.42)/6})}
  seatInit(put,J);picInit(J);
  /* moving stairs */
- J.spots.esc.forEach(([x,z0,d,v=1,zn='con'])=>{const m=thing('step',0,27);G[zn].add(m);steps.push({m,x,z0,d,v,zn})});
+ J.spots.esc.forEach(([x,z0,d,v=1,zn='con'])=>{const m=thing('step',0,31);G[zn].add(m);steps.push({m,x,z0,d,v,zn})});
  /* trains */
  /* wheel on the beach */
  wheel=new T.Group();wheel.add(thing('wheel'));const st=thing('stand');const wg=new T.Group();wg.add(wheel,st);for(let i=0;i<12;i++){const c=thing('cabin',dynMat());c.material.vertexColors=false;c.userData.c=[0xd9583f,0x2f9a90,0xe8b04a][i%3];wg.add(c);cabins.push(c)}wg.position.set(57,12,48.4);wg.rotation.y=-.5;G.beach.add(wg);
