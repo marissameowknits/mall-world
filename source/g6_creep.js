@@ -76,4 +76,4 @@ movedFx.push((zn,dx)=>{if(zn=='water')RP.value[5].x+=dx});
 /* ---------- you ---------- */
 const YP=[0xc99a7c,0x8e2622,0x34506e,0x741c1a,0xe9e2d2,0xd2601c,0x2c1a10,0xb9bcbd,0xa8584e,0x120c0a,0xe8e4dc,0x4a2c18];
 const youEyes=b=>{const p=you.material.uniforms.uPal.value,s=(i,h)=>p[i].set((h>>16)/255,(h>>8&255)/255,(h&255)/255);for(const i of[8,9,10,11])s(i,b?(i==8?0xb98c72:0xd8d0c4):YP[i])};
-const youMake=()=>{const m=mannMat({b:0,pal:YP,bt:DN},0);m.defines.YOU=1;m.uniforms.uPal.value=YP.map(h=>V3((h>>16)/255,(h>>8&255)/255,(h&255)/255));m.uniforms.tMn={value:TXR.mn_you};m.uniforms.uRib.value=1;return L_.rig('you',m)};
+const youMake=()=>{const m=mannMat({b:0,pal:YP,bt:DN},0);m.defines.YOU=1;m.defines.MSK='0.';m.uniforms.uPal.value=YP.map(h=>V3((h>>16)/255,(h>>8&255)/255,(h&255)/255));m.uniforms.tMn={value:TXR.mn_you};m.uniforms.uRib.value=1;return L_.rig('you',m)};

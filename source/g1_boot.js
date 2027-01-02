@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i),R=Math.random,T=THREE,HP=Math.PI/2;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 if(touch)document.body.classList.add('touch');
-$('keys').textContent=touch?'Left thumb skates, right thumb looks around.':'WASD to skate, mouse to look, Shift for speed, Space to jump, R for skates on or off, E to ride a swan, M for the map.';
+$('keys').textContent=touch?'Left thumb skates and steers, right thumb looks around.':'WASD to skate, mouse to look, Shift for speed, Space to jump, R for skates on or off, E to ride a swan, M for the map.';
 T.ColorManagement.enabled=true;
 /*PLACES*/
 /* ---------- loading ---------- */
@@ -15,7 +15,8 @@ const b64=b=>{const s=atob(new TextDecoder().decode(b).replace(/"/g,'')),n=s.len
 const inflate=async b=>{const d=new Uint8Array(b);if(d[0]!=31||d[1]!=139)return b;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 /* quality: 2 desktop, 1 phone, 0 slow */
 let weak=false;try{weak=localStorage.getItem('mw-weak')=='1'}catch(e){}
-const Q={lvl:weak?0:touch?1:2,k:1,up:0,get dpr(){return Math.min(devicePixelRatio||1,[.85,1.75,2][this.lvl]*this.k)},get msaa(){return[0,2,4][this.lvl]},get rf(){return[.3,.42,.6][this.lvl]}};
+/* the screen gets dpr pixels. The mall itself is drawn with fewer when there are a great many (part), and the missing ones are filled in from the pictures before */
+const Q={lvl:weak?0:touch?1:2,k:1,up:0,get dpr(){return Math.min(devicePixelRatio||1,this.lvl?2:1.25)},part(n){return Math.max(this.lvl?.5:.45,Math.min(1,Math.sqrt([.34e6,.68e6,2.7e6][this.lvl]*this.k/n)))},get rf(){return[.3,.46,.6][this.lvl]}};
 const canvas=$('c'),ren=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false,depth:false});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.autoClear=true;ren.info.autoReset=false;
 /* if the graphics memory runs out, come back once with lighter settings */
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!weak){try{localStorage.setItem('mw-weak','1');location.reload();return}catch(_){}}$('title').classList.add('on');$('intro').textContent='Your device ran out of graphics memory. Close other apps or tabs and reload the page.'});
@@ -26,18 +27,20 @@ async function image(u,o={}){const b=await pull(u),bl=new Blob([b],{type:u.endsW
 /* ---------- shared uniforms ---------- */
 /* how bright the whole mall is: 1 is fully lit */
 const DIM=.64;
-const FU=[1,1,1],U={uCam:{value:new T.Vector3()},uFog:{value:new T.Color(.3,.24,.2)},uFN:{value:new T.Vector2(16,130)},uPass:{value:0},uWr:{value:1},uCw:{value:.6},uPb:{value:[...Array(6)].map(()=>new T.Vector3(.5,.5,.5))},uPk:{value:[1,1,1,1,1,1]},uCs:{value:[...Array(9)].map(()=>new T.Vector4())},uCn:{value:0},uH:{value:0},uT:{value:0},uMir:{value:1},uRefl:{value:1},uRes:{value:new T.Vector2()},uF:{value:new T.Vector3(1,1,1)},tRefl:{value:null},tEnv:{value:null},uPm:{value:0},uLp:{value:null},uLc:{value:null},uLn:{value:0},tNoise:{value:null},uFine:{value:1},uPo:{value:new T.Vector4(-4.55,6.45,4,59.6)},uEM:{value:5}};
+const FU=[1,1,1],U={uCam:{value:new T.Vector3()},uFog:{value:new T.Color(.3,.24,.2)},uFN:{value:new T.Vector2(16,130)},uPass:{value:0},uWr:{value:1},uCw:{value:.6},uPb:{value:[...Array(6)].map(()=>new T.Vector3(.5,.5,.5))},uPk:{value:[1,1,1,1,1,1]},uCs:{value:[...Array(9)].map(()=>new T.Vector4())},uCn:{value:0},uH:{value:0},uT:{value:0},uMir:{value:1},uRefl:{value:1},uRes:{value:new T.Vector2()},uF:{value:new T.Vector3(1,1,1)},tRefl:{value:null},tEnv:{value:null},tEnv2:{value:null},uEk:{value:1},uRk:{value:.5},uLb:{value:0},uFr:{value:0},uBd:{value:null},uBq:{value:0},uPm:{value:0},uLp:{value:null},uLc:{value:null},uLn:{value:0},tNoise:{value:null},uFine:{value:1},uPo:{value:new T.Vector4(-4.55,6.45,4,59.6)},uEM:{value:5}};
 const scene=new T.Scene(),root=new T.Group();scene.add(root);root.matrixAutoUpdate=false;const cam=new T.PerspectiveCamera(72,1,.07,170);cam.rotation.order='YXZ';
 const G={},TXR={},lit=[],V3=(x,y,z)=>new T.Vector3(x,y,z);for(const z of ZK){G[z]=new T.Group();root.add(G[z])}
 /* how each surface behaves: bump, roughness scale, reflectivity, live floor reflection */
 const MT={maple:[.7,1.1,.042,1],worn:[1.3,.9,.045,1,'PUDDLE'],parq:[.8,.72,.045,1],peel:[1.4,1,.03],stone:[1,.95,.035],brick:[1.3,1,.03],tile:[.7,.8,.05,1],pool:[.7,1.6,.04,0,'POOL'],cosmic:[1.2,1,.02],carpet:[1.2,1,.02],stripe:[.7,1,.035],lino:[.5,1,.045,1],wood:[.5,.9,.04],cpt:[1.2,1,.02],ocpt:[1.1,1,.02],ofab:[.8,1,.02],ptile:[.8,.9,.045,1],wtile:[.75,.8,.05,1],wtilc:[.75,.8,.05,0,'CAUS'],wpool:[.6,1.3,.04,0,'POOL'],vct:[.4,.95,.045,1],oldvct:[1.2,.95,.045,1,'PUDDLE'],rcpt:[1.25,1,.012],slat:[1,1,.03],loop:[1.3,1,.02],lock:[1,1,.05],plat:[1,.75,.045,1],metro:[.9,1,.05],sand:[1.2,1,.02],plank:[1,.85,.04,1],ceil:[1,1,.02],wall:[.7,1,.03],terr:[.5,.9,.05,1],grass:[1.4,1,.02]};
 /* how many lamps can put a highlight on things */
 const NLS=touch?3:6;U.uLp.value=[...Array(NLS)].map(()=>new T.Vector4(0,0,0,1));U.uLc.value=[...Array(NLS)].map(()=>new T.Vector4());
+/* your shadow: how many rods you are made of, and how many lamps throw it. NRF: how many looks the floor takes at its reflection */
+const NBD=touch?4:8,NSH=touch?2:3,NRF=touch?2:4,LITD={NLS,NBD,NSH,NRF,TAA:1};U.uBd.value=[...Array(NBD*2)].map(()=>new T.Vector4());
 const mats={};let W;
 function material(m,pg,circ){const k=m+'|'+pg+'|'+circ;if(mats[k])return mats[k];const d={},u={...U,uQo:{value:V3(0,0,0)},uQs:{value:V3(1,1,1)}};let vs=SH.vs,fs=SH.fs,o={};
  if(m=='glow'||m.startsWith('neon')||m=='artem'){fs=SH.glow;const g={glow:[1.5,1.5,1.5],neon:[2.6,2.6,2.6],neonV:[2.4,2.4,2.4],neonExit:[2.4,2.4,2.4],artem:[.95,.95,.95]}[m];u.uGain={value:V3(...g)};u.uFl={value:V3(1,1,1)};if(m!='glow'&&m!='artem')d.NEON=1;if(m=='artem'){d.TEXD=d.UVS=1;u.tMap={value:TXR.art};u.uUl={value:new T.Vector2()};u.uUs={value:new T.Vector2(1,1)}}}
  else if(m=='glass'){fs=SH.glass;o={transparent:true,depthWrite:false,side:T.DoubleSide}}
- else{d.NLS=NLS;if(pg>=0){d.LM=1;u.tLm={value:TXR['lm'+pg]};if(circ){d.CIRC=1;u.tLk={value:TXR['lk'+pg]}}}else if(circ)d.CIRC=1;
+ else{Object.assign(d,LITD);if(pg>=0){d.LM=1;u.tLm={value:TXR['lm'+pg]};if(circ){d.CIRC=1;u.tLk={value:TXR['lk'+pg]}}}else if(circ)d.CIRC=1;
   if(MT[m]){const p=MT[m];d.TEXD=d.NRM=d.UVS=1;const t={pool:'tile',wpool:'wtile',wtilc:'wtile'}[m]||m;u.tMap={value:TXR[t]};u.tNrm={value:TXR[t+'_n']};u.uMat={value:V3(p[0],p[1],p[2])};if(p[3])d.PLANAR=1;if(p[4]){d[p[4]]=1;u.tWater={value:TXR.water}}}
   else if(m=='art'||m=='prod'){d.TEXD=d.UVS=1;u.tMap={value:TXR[m]}}
   else if(/frond|willow|ivy|fern/.test(m)){d.TEXD=d.UVS=d.CARD=1;u.tMap={value:TXR[m]};o.side=T.DoubleSide}
@@ -70,6 +73,6 @@ const dynE={},dynG={};
 const probe=(()=>{const o={t:V3(0,0,0),s:V3(0,0,0),b:V3(0,0,0)},ci=[[.94,1.05,.9],[1.08,1,.84],[.9,1.01,1.09]];const one=(g,x,z,w)=>{const[,x0,z0,,st,nx,nz,of]=g,fx=Math.max(0,Math.min(nx-1.001,(x-x0)/st)),fz=Math.max(0,Math.min(nz-1.001,(z-z0)/st)),i=fx|0,j=fz|0,a=fx-i,b=fz-j;let sw=0;const A=new Float32Array(9);for(const[q,e,ww]of[[0,0,(1-a)*(1-b)],[1,0,a*(1-b)],[0,1,(1-a)*b],[1,1,a*b]]){const k=(of+(j+e)*nx+i+q)*18,P=W.pr;let l=0;const v=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++){let y=P[k+r*6+c]**2;for(let f=0;f<3;f++)y+=P[k+r*6+3+f]**2*FU[f]*ci[f][c];v.push(y);l+=y}const h=ww*(l<.0035?.02:1)+1e-5;sw+=h;for(let r=0;r<9;r++)A[r]+=v[r]*h}const m=5/65025/sw*w*DIM;o.t.x+=A[0]*m;o.t.y+=A[1]*m;o.t.z+=A[2]*m;o.s.x+=A[3]*m;o.s.y+=A[4]*m;o.s.z+=A[5]*m;o.b.x+=A[6]*m;o.b.y+=A[7]*m;o.b.z+=A[8]*m};
  return(x,y,z,zn)=>{o.t.set(0,0,0);o.s.set(0,0,0);o.b.set(0,0,0);if(zn=='food'&&x>75)x=51+(x-51)%24;if(LP[zn]){if(zn=='water'&&lpDz(x)){x=lpX(zn,x);z+=400;zn='waterF'}else x=lpX(zn,x)}const g=W.grids.filter(q=>q[0]==zn);if(!g.length)return o;if(g.length==1)one(g[0],x,z,1);else{const k=Math.max(0,Math.min(1,(y+1-g[0][3])/(g[1][3]-g[0][3])));if(k<1)one(g[0],x,z,1-k);if(k>0)one(g[1],x,z,k)}return o}})();
 const zoneAt=(x,y,z)=>{if(y>18)return'third';if(inPool(x,z,y))return'water';for(const k of ZK){if(k=='con')continue;if(k=='wind'){if(y<5.6&&inW(x,z))return k;continue}const b=Z[k].b;if(x>b[0]&&x<b[2]&&z>b[1]&&z<b[3]&&(k=='dept'||k=='water'||AK.includes(k)||(y>=5?1:0)==Z[k].l))return k}return'con'};
-function dynMat(o={}){const u={...U,uQo:{value:V3(0,0,0)},uQs:{value:V3(1,1,1)},uTop:{value:V3(.8,.7,.6)},uSide:{value:V3(.5,.45,.4)},uBot:{value:V3(.3,.25,.2)}},d={PLANAR:1,NLS};if(o.pal){d.PID=1;u.uPal={value:[...Array(8)].map((_,i)=>{const c=o.pal[i]===undefined?0x888888:o.pal[i];return V3((c>>16)/255,(c>>8&255)/255,(c&255)/255)})};u.uHide={value:0}}if(o.near)d.NEAR=1;return new T.ShaderMaterial({vertexShader:SH.dvs,fragmentShader:SH.dfs,uniforms:u,defines:d,side:T.DoubleSide})}
+function dynMat(o={}){const u={...U,uQo:{value:V3(0,0,0)},uQs:{value:V3(1,1,1)},uTop:{value:V3(.8,.7,.6)},uSide:{value:V3(.5,.45,.4)},uBot:{value:V3(.3,.25,.2)}},d={PLANAR:1,MSK:'.5',...LITD};if(o.pal){d.PID=1;u.uPal={value:[...Array(8)].map((_,i)=>{const c=o.pal[i]===undefined?0x888888:o.pal[i];return V3((c>>16)/255,(c>>8&255)/255,(c&255)/255)})};u.uHide={value:0}}if(o.near)d.NEAR=1;return new T.ShaderMaterial({vertexShader:SH.dvs,fragmentShader:SH.dfs,uniforms:u,defines:d,side:T.DoubleSide})}
 const shine=(mt,x,y,z,zn)=>{const p=probe(x,y,z,zn||zoneAt(x,y,z)),u=mt.uniforms;u.uTop.value.copy(p.t);u.uSide.value.copy(p.s);u.uBot.value.copy(p.b)};
 function thing(n,mt,count){const e=dynE[n],g=dynG[n]||(dynG[n]=geometry(e,W.bin)),m=count?new T.InstancedMesh(g,mt||dynMat(),count):new T.Mesh(g,mt||dynMat());setQ(m,e);if(count)m.frustumCulled=false;return m}

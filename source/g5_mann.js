@@ -39,7 +39,7 @@ const OUT={
  night:[wear(1,0xe4e6ea,0,0,0xd8d4cc,0xc8d0da,0xd8d8d8,{tp:[0,1,0,1]}),wear(1,0xc8d6e4,0,0,0xd8d4cc,0xf0ece4,0xd8d8d8,{tp:[2,.04,0,.5],c2:[0xf4f4f2]}),wear(1,0xecd8d4,0,0,0xd8d4cc,0xf4ece6,0xd8d8d8,{tp:[6,.06,0,.6],c2:[0xb87a80]})],
  bridal:[wear(1,0xf4f0e8,0,0,0xf0ece4,0xe8e0d0,0xd8c48a),wear(4,0x141416,0x141416,0xf2efe8,0x0c0c0e,0x141416,0xc8c8c8,{tp:[0,1,2,1]}),wear(1,0xf0e6d6,0,0,0xf0ece4,0xd8c8a8,0xd8c48a,{tp:[6,.05,0,.22],c2:[0xffffff]})]};
 const bareM=c=>({b:0,pal:[c,0,0,0,0,0,0x7a7c7e,0x7a7c7e]}),shM=b=>({b,pal:[0xc8c0b0,0xded9cc,0,0,0,0,0x7a7c7e,0]});
-const mannMat=(o,wr=.3,skin=0)=>{const pal=o.pal.slice();if(skin)pal[0]=skin;const m=dynMat({pal}),u=m.uniforms,v=(a,d)=>new T.Vector4(...(a||d)),c=(o.c2||[]).map(q=>V3((q>>16)/255,(q>>8&255)/255,(q&255)/255));m.defines.MTX=1;u.tMn={value:TXR['mn_'+MB[o.b]]};u.uFb={value:[v(o.tp,[0,1,0,1]),v(o.bt,[0,1,0,1]),v(o.ac,[0,1,0,1])]};u.uP2={value:[0,1,2].map(i=>c[i]||V3(.8,.8,.8))};u.uRib={value:o.b==2||o.b==3?1:0};u.uWear={value:wr};return m};
+const mannMat=(o,wr=.3,skin=0)=>{const pal=o.pal.slice();if(skin)pal[0]=skin;const m=dynMat({pal}),u=m.uniforms,v=(a,d)=>new T.Vector4(...(a||d)),c=(o.c2||[]).map(q=>V3((q>>16)/255,(q>>8&255)/255,(q&255)/255));m.defines.MTX=1;m.defines.MSK='1.';u.tMn={value:TXR['mn_'+MB[o.b]]};u.uFb={value:[v(o.tp,[0,1,0,1]),v(o.bt,[0,1,0,1]),v(o.ac,[0,1,0,1])]};u.uP2={value:[0,1,2].map(i=>c[i]||V3(.8,.8,.8))};u.uRib={value:o.b==2||o.b==3?1:0};u.uWear={value:wr};return m};
 const mS=new T.Sphere(new T.Vector3(),1.12);let mi=0;
 /* where they may not stand: escalators, doorways, and the way in. one test for each place */
 const MAV={dept:(x,z)=>Math.abs(x)<3.2&&z<-70.2&&z>-90.4||Math.abs(x)<5&&z>-63};

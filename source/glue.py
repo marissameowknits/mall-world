@@ -105,7 +105,7 @@ lms=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lm') an
 lks=sorted(int(f[2:-4]) for f in os.listdir('site/tex') if f.startswith('lk') and f.endswith('.jpg'))
 g=g.replace('/*SIZES*/{}',json.dumps(sz,separators=(',',':')))
 logic=logic.replace('Nine things you lost are somewhere in the mall. Find them all and the front doors will finally let you leave.','The mall goes around in a circle, and there is no way out.')
-js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g9_things.js').read()+open('g10_lift.js').read()+open('g11_use.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
+js='(()=>{\n'+g+open('g2_scene.js').read().replace('/*FOOD*/',fd)+logic+step+sk+open('g4_shade.js').read()+open('g0_lod.js').read()+open('g5_mann.js').read()+open('g6_creep.js').read()+open('g7_dolls.js').read()+open('g8_laps.js').read()+open('g9_things.js').read()+open('g10_lift.js').read()+open('g11_use.js').read()+open('g12_glide.js').read()+open('g3_loop.js').read().replace('[0,1,2])add(\'lm\'+k',json.dumps(lms)+')add(\'lm\'+k').replace('/*LKS*/[1]',json.dumps(lks))+'})();\n'
 # things that you can use
 js=r(js,"al=S.ride>=0?'Hop off':nb>=0?'Ride the swan':''","al=S.ride>=0?'Hop off':nb>=0&&!US.on?'Ride the swan':useLabel()")
 js=r(js,"function act(){if(busy||mode!='play')return;","function act(){if(busy||mode!='play')return;if(S.ride<0&&(US.on||nearBoat()<0)&&useAct())return;")
@@ -121,6 +121,20 @@ js=r(js,"&&zoneNow!='dept'&&zoneNow!='water')==!!l)","&&zoneNow!='dept'&&zoneNow
 js,n=re.subn(r"for\(const e of lifts\)if\([^;]*?<1\)warp\(away\(\)\);",'',js);assert n==1
 js=r(js,"const los=(ax,ay,az,bx,by,bz)=>{","const mapZ=(x,y,z)=>inPool(x,z,y)&&lpDz(x)?z+400:z,mapX=(x,y,z)=>inPool(x,z,y)?lpX('water',x):y<5?x>26&&x<170&&z>18&&z<54?lpX('halls',x):x:x<-26&&x>-166&&z>18&&z<54&&zoneNow=='office'?lpX('office',x):x;\nconst los=(ax,ay,az,bx,by,bz)=>{");js=r(js,"for(const b of near(x,z,.02))if(b[1]<y&&b[4]>y","for(const b of near(mapX(x,y,z),mapZ(x,y,z),.02))if(b[1]<y&&b[4]>y")
 js=r(js,"$('sk').classList.toggle('on',S.sk);$('sk').setAttribute('aria-pressed',S.sk);","");js=r(js,"if(e.code=='KeyR')skates();","");js=r(js,"const skates=()=>{S.sk=!S.sk;hud();};$('sk').onclick=skates;","");js=r(js,", R for skates on or off","")
+# the glide: see g12_glide.js
+js=r(js,"const turn=(dx,dy,k)=>{S.yaw-=dx*k;S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch-dy*k))};","const turn=(dx,dy,k)=>{GL.lx-=dx*k;GL.ly-=dy*k};")
+js=r(js,"if(K.ArrowLeft)S.yaw+=1.9*dt;if(K.ArrowRight)S.yaw-=1.9*dt;const l=Math.hypot(f,r);","lookStep(dt);if(stick.id!==null&&S.sk&&S.ride<0&&!US.on)r*=.5;const l=Math.hypot(f,r);")
+js=r(js,"let kk=glide?(push?(wx*S.hx+wz*S.hz<0?3.6:1.8):.45):13;if(!S.on)kk*=glide?.3:.5;const kf=1-Math.exp(-dt*kk),ax=(wx-S.hx)*kf,az=(wz-S.hz)*kf;S.hx+=ax;S.hz+=az;","if(!(glide&&push&&S.on&&carve(dt,wx,wz))){let kk=glide?(push?(wx*S.hx+wz*S.hz<0?3.6:1.8):.45):13;if(!S.on)kk*=glide?.3:.5;const kf=1-Math.exp(-dt*kk);S.hx+=(wx-S.hx)*kf;S.hz+=(wz-S.hz)*kf}")
+i=js.index(" const spd=Math.hypot(S.hx,S.hz),side=");j=js.index("\n",i);js=js[:i]+" leanStep(dt,glide,push,r);"+js[j:]
+i=js.index(" const n=Math.ceil(Math.hypot(vx,vz)*dt/.2)||1;");j=js.index("\n",i);js=js[:i]+" glideMove(vx,vz,dt);"+js[j:]
+js=r(js,"S.y=Math.max(g,ny);if(S.y<=g)S.vy=0}","S.y=Math.max(g,ny);if(S.y<=g){if(!calm)GL.ev+=S.vy*.8;S.vy=0}}")
+js=r(js,"let ey=S.y-(US.sit?.42:0);for(const c of conv)","GL.esc=0;let ey=S.y-(US.sit?.42:0);for(const c of conv)");js=r(js,"if(Math.abs(S.y-y)<.4)ey=y}","if(Math.abs(S.y-y)<.4){ey=y;GL.esc=1}}")
+js=r(js,"eye+=(ey+1.62-eye)*Math.min(1,dt*14);if(Math.abs(eye-S.y-1.62)>3)eye=S.y+1.62;","eyeStep(dt,ey+1.62);if(Math.abs(eye-S.y-1.62)>3){eye=S.y+1.62;GL.ev=0}")
+# round shoulders: corners are slid around instead of caught on
+js=r(js,"for(const b of near(x,z,r))if(b[4]>(b[4]<.12?y+up:y+.56)&&b[1]<y+1.72)return true;return false};","for(const b of near(x,z,r))if(b[4]>(b[4]<.12?y+up:y+.56)&&b[1]<y+1.72&&rnd_(b[0]-x,x-b[3],b[2]-z,z-b[5],r))return true;return false};")
+js=r(js,"const blocked=(x,z,y,r=.35)=>{","const rnd_=(a,b,c,d,r)=>{const u=a>b?a>0?a:0:b>0?b:0,v=c>d?c>0?c:0:d>0?d:0;return u*u+v*v<r*r};\nconst blocked=(x,z,y,r=.35)=>{")
+js=r(js,"&&b[0]<px+r&&b[3]>px-r&&b[2]<pz+r&&b[5]>pz-r)return true}return!ok}","&&b[0]<px+r&&b[3]>px-r&&b[2]<pz+r&&b[5]>pz-r&&rnd_(b[0]-px,px-b[3],b[2]-pz,pz-b[5],r))return true}return!ok}")
+i=js.index("const near=function*(x,z,r){");j=js.index("\n",i);js=js[:i]+"/* the boxes near a spot. The lists are used over and over, so nothing has to be thrown away */\nconst nP=[...Array(8)].map(()=>[]);let nI=0;const near=(x,z,r)=>{const o=nP[nI=nI+1&7];o.length=0;const i0=Math.floor((x-r)/CS),i1=Math.floor((x+r)/CS),j0=Math.floor((z-r)/CS),j1=Math.floor((z+r)/CS),one=i0==i1&&j0==j1;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=H.get(hk(i,j));if(L)for(let k=0;k<L.length;k++){const b=L[k];if(b[0]<x+r&&b[3]>x-r&&b[2]<z+r&&b[5]>z-r&&(one||!o.includes(b)))o.push(b)}}return o};"+js[j:]
 open('site/game.js','w').write(js);open('site/shaders.js','w').write(open('shaders.js').read())
 h=v2[:v2.index('<script src=')]
 h=h.replace('A first-person 3D roller skating','A realistic first-person 3D roller skating').replace(', station and beach, finds nine lost keepsakes, avoids the Floorwalker and gets out',' and beach. The mall is one big circle with no exits')

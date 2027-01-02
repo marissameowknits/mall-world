@@ -134,8 +134,8 @@ The page has to be served this way. A double click on `index.html` will not load
 
 | Action | Computer | Phone |
 | --- | --- | --- |
-| Skate | W A S D | Left thumb |
-| Look | Mouse | Right thumb |
+| Skate | W A S D | Left thumb, which steers too |
+| Look | Mouse | Right thumb. A flick glides on a little |
 | Faster | Shift | Fast button |
 | Jump | Space | Jump button |
 | Ride a swan | E | Button that appears beside a swan |
@@ -163,6 +163,10 @@ The stores have linoleum or carpet floors, tile ceilings, stocked shelves, check
 
 Mirrors show a true reflection, including you on your skates. The game draws the nearest one on a phone and the nearest two on a computer, and the rest keep a soft reflection. The lowest quality setting, which the game picks by itself on a slow device, turns true reflections off. Far away, small parts are left out and the mannequins use simpler shapes, so that the long views stay light to draw.
 
+## The glide
+
+Turns are carved: the wheels follow where you are heading and keep your speed, and the view leans into the turn. A wall takes away only the part of your speed that goes into it, so you slide along it instead of stopping, and corners are rounded off. Your eyes ride on springs over steps and landings. The view widens a little as you go faster. All of it runs the same at any frame rate. Reduce Motion turns off the leaning, the swaying, and the motion blur. The code is in `source/g12_glide.js`.
+
 ## The picture
 
 The light in the mall is worked out ahead of time by a path tracer and saved, which is why it looks soft and real without a powerful computer. On top of that, the game adds these while it runs:
@@ -173,9 +177,12 @@ The light in the mall is worked out ahead of time by a path tracer and saved, wh
 - Wear and dust that break up flat colors
 - Film-style contrast and color, and a slow adjustment to light and dark, the way eyes do it
 - Soft shadows under the figures nearest to you
-- Smoother, sharper edges
+- Your own shadow, thrown by the nearest lamps, which swings around you as you pass under them
+- Floor reflections that are clear where something touches the floor and softer the higher up it is
+- A short motion blur, like a camera with an open shutter
+- A steady picture: each frame is drawn a hair to one side of the last and they are added up as you move, which gives smooth edges and fine detail (temporal antialiasing and upscaling)
 
-A phone gets a lighter version of the same steps. If the game runs with time to spare for a few seconds, it raises the sharpness by itself, and it goes back down if that turns out to be too much. The lowest quality setting leaves out contact shading, haze, and highlights.
+A phone gets a lighter version of the same steps. If the game runs with time to spare for a few seconds, it raises the sharpness by itself. If it runs slowly, it draws fewer points and fills in the rest from the frames before, so the picture stays smooth. The lowest quality setting leaves out contact shading, haze, highlights, and floor reflections.
 
 ## Adjust
 
